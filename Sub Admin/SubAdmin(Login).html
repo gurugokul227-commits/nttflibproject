@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login to Your Account</title>
+    <style>
+        /* Base Reset */
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            box-sizing: border-box;
+            background-color: #f7f9fc;
+        }
+
+        a {
+            text-decoration: none;
+            color: #2b6cb0;
+        }
+        
+        a:hover {
+            text-decoration: underline;
+        }
+
+        /* Split Screen Layout */
+        .split-screen {
+            display: flex;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* Top Left Company Logo */
+        .top-left-logo {
+            position: absolute;
+            top: 30px;
+            left: 40px;
+            max-width: 140px; 
+            height: auto;
+            z-index: 10; 
+        }
+
+        /* Left Half - Original Image Section */
+        .left-half {
+            flex: 1; 
+            background-color: #eef4fc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .left-half img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+        }
+
+        /* Right Half - New Login Section */
+        .right-half {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            background-color: #ffffff;
+        }
+
+        /* Login Card Styling */
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03); 
+        }
+
+        .login-card h2 {
+            margin: 0 0 5px 0;
+            color: #1a202c;
+            font-size: 26px;
+            text-align: center;
+        }
+
+        .text-blue {
+            color: #0056b3;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        /* Form Inputs */
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2d3748;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrapper svg {
+            position: absolute;
+            left: 12px;
+            color: #a0aec0;
+            width: 18px;
+            height: 18px;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 12px 12px 12px 40px;
+            background-color: #f8fafc;
+            border: 1px solid #edf2f7;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s;
+            box-sizing: border-box;
+        }
+
+        .input-wrapper input:focus {
+            border-color: #2b6cb0;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(43, 108, 176, 0.1);
+        }
+
+        .eye-icon {
+            position: absolute;
+            right: 12px;
+            left: auto !important;
+            cursor: pointer;
+        }
+
+        /* Forgot Password */
+        .forgot-password {
+            text-align: right;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        /* Primary Button */
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background-color: #ff6b00; 
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            transition: background-color 0.3s;
+        }
+
+        .btn-primary:hover {
+            background-color: #e65c00;
+        }
+        
+        .btn-primary:disabled {
+            background-color: #cbd5e1;
+            cursor: not-allowed;
+        }
+
+        /* Error Message */
+        .error-message {
+            color: #e53e3e;
+            font-size: 13px;
+            text-align: center;
+            margin-top: -15px;
+            margin-bottom: 15px;
+            display: none;
+            font-weight: 600;
+        }
+
+        /* Footer Terms */
+        .terms {
+            text-align: center;
+            font-size: 11px;
+            color: #a0aec0;
+            margin-top: 25px;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 900px) {
+            .split-screen {
+                flex-direction: column;
+            }
+            .left-half {
+                display: none; 
+            }
+            .right-half {
+                flex: 1;
+                padding-top: 60px; 
+            }
+            .top-left-logo {
+                top: 20px;
+                left: 50%;
+                transform: translateX(-50%); 
+                max-width: 120px;
+            }
+            .login-card {
+                box-shadow: none;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="split-screen">
+        
+        <!-- COMPANY LOGO -->
+        <img src="images/LOGO.png" alt="Company Logo" class="top-left-logo" onerror="this.style.display='none'">
+
+        <!-- FIRST HALF: Image Section -->
+        <div class="left-half">
+            <img src="images/User(Login).png" alt="Welcome to your reading journey" onerror="this.src='https://via.placeholder.com/800x1200?text=Library+Image'">
+        </div>
+
+        <!-- SECOND HALF: Login Form Section -->
+        <div class="right-half">
+            
+            <div class="login-card">
+                <h2><span class="text-blue">Sub Admin</span> Login</h2>
+                <p class="subtitle">Enter your credentials to access the dashboard</p>
+                
+                <div class="error-message" id="errorMessage">Invalid email or password. Please try again.</div>
+
+                <form id="loginForm">
+                    <!-- Email / Username -->
+                    <div class="input-group">
+                        <label>Email Address / Username</label>
+                        <div class="input-wrapper">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                            <input type="text" id="email" placeholder="Enter your email or username" required oninput="formatBtcEmail(this)">
+                        </div>
+                    </div>
+                    
+                    <!-- Password -->
+                    <div class="input-group">
+                        <label>Password</label>
+                        <div class="input-wrapper">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                            <input type="password" id="password" placeholder="Enter your password" required>
+                            <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        </div>
+                    </div>
+                    
+                    <div class="forgot-password">
+                        <a href="#">Forgot Password?</a>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary" id="manualLoginBtn">
+                        Login 
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </button>
+                </form>
+
+                <p class="terms">By continuing, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- PURE FRONTEND UI LOGIC -->
+    <script>
+        // Eye Icon Toggle for Password Visibility
+        const eyeIcon = document.querySelector('.eye-icon');
+        const passwordField = document.getElementById('password');
+        if(eyeIcon && passwordField) {
+            eyeIcon.addEventListener('click', () => {
+                if (passwordField.type === "password") {
+                    passwordField.type = "text";
+                    eyeIcon.innerHTML = `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>`;
+                } else {
+                    passwordField.type = "password";
+                }
+            });
+        }
+
+        function formatBtcEmail(el) {
+            if (!el) return;
+            const start = el.selectionStart;
+            const end = el.selectionEnd;
+            const val = el.value;
+            if (!val) return;
+            let formatted = '';
+            const atIndex = val.indexOf('@');
+            if (atIndex !== -1) {
+                formatted = val.substring(0, atIndex).toUpperCase() + val.substring(atIndex).toLowerCase();
+            } else {
+                formatted = val.toUpperCase();
+            }
+            if (formatted !== val) {
+                el.value = formatted;
+                if (start !== null && end !== null && typeof el.setSelectionRange === 'function') {
+                    try { el.setSelectionRange(start, end); } catch (e) {}
+                }
+            }
+        }
+        window.formatBtcEmail = formatBtcEmail;
+    </script>
+
+    <!-- FIREBASE BACKEND INTEGRATION -->
+    <script type="module">
+        // Import Firebase modules
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // Your Web App's Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyAsJsQwbl2ltcM5wDM-ZwrL6AgVIXn6utU",
+            authDomain: "lib-proj-f525c.firebaseapp.com",
+            projectId: "lib-proj-f525c",
+            storageBucket: "lib-proj-f525c.firebasestorage.app",
+            messagingSenderId: "246053326180",
+            appId: "1:246053326180:web:c75d46443f2cedb8ee3e71"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Form Elements
+        const loginForm = document.getElementById('loginForm');
+        const manualLoginBtn = document.getElementById('manualLoginBtn');
+        const errorMessage = document.getElementById('errorMessage');
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault(); // Prevent page reload
+            
+            // Hide error message on new attempt
+            errorMessage.style.display = 'none';
+
+            // Fetch input values
+            const emailInput = document.getElementById('email').value.trim();
+            const passwordInput = document.getElementById('password').value.trim();
+
+            // Set Loading state on Button
+            manualLoginBtn.disabled = true;
+            manualLoginBtn.innerHTML = 'Verifying... <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>';
+
+            try {
+                // 1. Create a Query against the "Sub Admin" collection
+                const subAdminRef = collection(db, "Sub Admin");
+                
+                // 2. Check if there's a document matching email or username and password
+                let q = query(subAdminRef, where("email", "==", emailInput), where("password", "==", passwordInput));
+                let querySnapshot = await getDocs(q);
+
+                // Fallback: check lowercase email or formatted candidate with uppercase prefix
+                if (querySnapshot.empty) {
+                    const cleanEmail = emailInput.toLowerCase();
+                    q = query(subAdminRef, where("email", "==", cleanEmail), where("password", "==", passwordInput));
+                    querySnapshot = await getDocs(q);
+                }
+
+                if (querySnapshot.empty) {
+                    let formattedCandidate = emailInput;
+                    if (formattedCandidate.includes('@')) {
+                        const parts = formattedCandidate.split('@');
+                        formattedCandidate = parts[0].toUpperCase() + '@' + parts.slice(1).join('@').toLowerCase();
+                    } else {
+                        formattedCandidate = `${formattedCandidate.toUpperCase()}@nttf.co.in`;
+                    }
+                    q = query(subAdminRef, where("email", "==", formattedCandidate), where("password", "==", passwordInput));
+                    querySnapshot = await getDocs(q);
+                }
+
+                // Comprehensive database fallback: check all docs in "Sub Admin" collection
+                if (querySnapshot.empty) {
+                    const allSubsSnap = await getDocs(subAdminRef);
+                    const cleanEmail = emailInput.toLowerCase();
+                    const cleanPass = passwordInput.trim();
+                    const matchedDoc = allSubsSnap.docs.find(d => {
+                        const data = d.data();
+                        const docEmail = (data.email || '').toLowerCase().trim();
+                        const docUser = (data.username || '').toLowerCase().trim();
+                        const docPass = String(data.password || '').trim();
+                        const emailMatches = (docEmail === cleanEmail) || 
+                                             (docUser === cleanEmail) ||
+                                             (docUser + '@nttf.co.in' === cleanEmail) ||
+                                             (docEmail === cleanEmail + '@nttf.co.in');
+                        return emailMatches && (docPass === cleanPass);
+                    });
+                    if (matchedDoc) {
+                        querySnapshot = { empty: false, docs: [matchedDoc] };
+                    }
+                }
+
+                if (!querySnapshot.empty) {
+                    // -> LOGIN SUCCESSFUL
+                    const subAdminDoc = querySnapshot.docs[0];
+                    const subAdminData = subAdminDoc.data();
+
+                    // 3. Save Sub Admin session data locally so the dashboard knows who is logged in
+                    let detectedCourse = subAdminData.courseCode || '';
+                    if (!detectedCourse && subAdminData.course) {
+                        detectedCourse = subAdminData.course.split('-')[0].trim();
+                    }
+                    if (!detectedCourse) detectedCourse = 'CP08';
+                    detectedCourse = detectedCourse.toUpperCase();
+
+                    localStorage.setItem('isSubAdminLoggedIn', 'true');
+                    localStorage.setItem('subAdminId', subAdminDoc.id);
+                    localStorage.setItem('subAdminName', subAdminData.name || 'Sub Admin');
+                    localStorage.setItem('subAdminEmail', subAdminData.email || emailInput);
+                    localStorage.setItem('subAdminCourse', detectedCourse); // "CP08", "CP01", or "CP15"
+                    localStorage.setItem('subAdminFullCourse', subAdminData.course || detectedCourse);
+                    localStorage.setItem('subAdminBranch', subAdminData.branch || 'BTC');
+                    localStorage.setItem('subAdminPhone', subAdminData.phone || '');
+                    const cleanPhotoURL = (subAdminData.photoURL && !subAdminData.photoURL.includes('unsplash.com')) ? subAdminData.photoURL : '';
+                    localStorage.setItem('subAdminProfilePic', cleanPhotoURL);
+                    localStorage.setItem('subAdminCreatedAt', subAdminData.createdAt || new Date().toISOString());
+
+                    // Initialize default view to Dashboard
+                    localStorage.setItem('lms_subadmin_active_view', 'dashboardView');
+                    localStorage.setItem('lms_subadmin_active_title', 'Dashboard');
+                    sessionStorage.setItem('lms_subadmin_active_view', 'dashboardView');
+                    sessionStorage.setItem('lms_subadmin_active_title', 'Dashboard');
+
+                    // Alert & Redirect to Dashboard
+                    alert(`Login Successful! Welcome back, ${subAdminData.name || 'Sub Admin'}.`);
+
+                    // Redirect to Sub Admin dashboard
+                    window.location.href = "SubAdmin(UI).html"; 
+                } else {
+                    // -> LOGIN FAILED (No match found)
+                    errorMessage.innerText = "Invalid email or password. Please verify the credentials given by Admin.";
+                    errorMessage.style.display = 'block';
+                }
+            } catch (error) {
+                console.error("Error during login query: ", error);
+                errorMessage.innerText = "An error occurred connecting to the database. Please try again.";
+                errorMessage.style.display = 'block';
+            } finally {
+                // Reset Button state
+                manualLoginBtn.disabled = false;
+                manualLoginBtn.innerHTML = 'Login <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>';
+            }
+        });
+    </script>
+</body>
+</html>

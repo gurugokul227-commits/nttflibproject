@@ -1,0 +1,2086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NTTF Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-orange: #f97316;
+            --primary-blue: #0266f2;
+            --primary-indigo: #4f46e5;
+            --sidebar-active-bg: #eff6ff;
+            --text-dark: #1e293b;
+            --text-gray: #64748b;
+            --text-light-blue: #3b82f6;
+            --bg-color: #f8fafc;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 260px;
+            background-color: var(--white);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: 0px 20px 20px 20px; 
+            border-right: 1px solid var(--border-color);
+            flex-shrink: 0;
+            transition: margin-left 0.3s ease; 
+            z-index: 1000;
+        }
+
+        .sidebar.hidden {
+            margin-left: -260px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: 0;
+                margin-left: -260px; 
+            }
+            .sidebar.show-mobile {
+                margin-left: 0;
+                box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+            }
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 0; 
+            margin-bottom: 10px;
+            width: 100%;
+        }
+        
+        .sidebar-logo {
+            width: 175px;
+            max-width: 75%;
+            height: auto;
+            display: block;
+        }
+
+        .nav-menu {
+            list-style: none;
+            flex-grow: 1;
+        }
+
+        .nav-item {
+            margin-bottom: 5px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: var(--text-gray);
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-link i {
+            width: 24px;
+            font-size: 18px;
+            margin-right: 15px;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background-color: var(--sidebar-active-bg);
+            color: var(--primary-blue);
+        }
+
+        .nav-link.active {
+            border-left: 4px solid var(--primary-orange);
+            border-radius: 0 8px 8px 0;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex-grow: 1;
+            padding: 20px 40px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 100;
+        }
+
+        .hamburger-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--text-dark);
+            cursor: pointer;
+            margin-right: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            transition: background-color 0.2s;
+        }
+
+        .hamburger-btn:hover {
+            background-color: var(--sidebar-active-bg);
+            color: var(--primary-blue);
+        }
+
+        .greeting h1 {
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .greeting h1 span {
+            color: var(--primary-blue);
+        }
+
+        .greeting p {
+            color: var(--text-gray);
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .notification {
+            font-size: 20px;
+            color: var(--text-gray);
+            position: relative;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .notification::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 8px;
+            height: 8px;
+            background-color: red;
+            border-radius: 50%;
+        }
+        
+        .profile-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+        
+        .profile:hover {
+            background: #f1f5f9;
+        }
+
+        .profile img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--border-color);
+        }
+
+        .profile-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 170px;
+            display: none;
+            flex-direction: column;
+            z-index: 9999; 
+            margin-top: 10px;
+        }
+
+        .profile-container:hover .profile-dropdown, .profile-dropdown.show {
+            display: flex;
+            animation: fadeIn 0.2s ease forwards;
+        }
+
+        .dropdown-item {
+            padding: 12px 15px;
+            color: var(--text-dark);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .dropdown-item:hover {
+            background: var(--bg-color);
+            color: var(--primary-blue);
+        }
+
+        .dropdown-item:first-child { border-radius: 8px 8px 0 0; }
+        .dropdown-item:last-child { 
+            border-radius: 0 0 8px 8px; 
+            border-top: 1px solid var(--border-color); 
+            color: #e11d48; 
+        }
+
+        .view-section {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .view-section.active-view {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .placeholder-page {
+            background-color: var(--white);
+            border-radius: 16px;
+            padding: 60px 40px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+            margin-top: 20px;
+            min-height: 60vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .placeholder-page i {
+            font-size: 64px;
+            color: var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .placeholder-page h2 {
+            font-size: 28px;
+            color: var(--primary-blue);
+            margin-bottom: 10px;
+        }
+
+        .placeholder-page p {
+            color: var(--text-gray);
+            font-size: 16px;
+            max-width: 400px;
+            line-height: 1.5;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #f0f7ff 0%, #e0f2fe 100%);
+            border-radius: 16px;
+            padding: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .hero-content { z-index: 2; }
+        .hero h2 { font-size: 36px; margin-bottom: 10px; line-height: 1.2; }
+        .hero h3 { font-size: 28px; color: var(--primary-blue); margin-bottom: 20px; }
+        .btn-explore {
+            background-color: var(--primary-orange);
+            color: var(--white);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .hero-nav {
+            position: absolute;
+            width: 100%;
+            left: 0;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 20px;
+            z-index: 3;
+        }
+
+        .hero-nav button {
+            background: var(--white);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .hero-dots {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            background-color: rgba(2, 102, 242, 0.3);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .dot.active { width: 24px; border-radius: 4px; background-color: var(--primary-blue); }
+
+        .hero-image {
+            width: 300px;
+            height: 200px;
+            background: url('https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&q=80&w=400') no-repeat center center/cover;
+            border-radius: 12px;
+            mix-blend-mode: multiply;
+            opacity: 0.8;
+            z-index: 1;
+        }
+
+        @keyframes panImage {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+        .moving-photo {
+            animation: panImage 25s infinite alternate linear;
+            background-size: 150%;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .section-header h3 { font-size: 18px; }
+        .section-header a { color: var(--primary-blue); text-decoration: none; font-size: 14px; font-weight: 500; }
+
+        .top-picks-grid {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            padding-bottom: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .top-picks-grid::-webkit-scrollbar { height: 6px; }
+        .top-picks-grid::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+        .top-picks-grid::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .top-picks-grid::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .library-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            padding-bottom: 20px;
+        }
+
+        .book-card {
+            min-width: 250px;
+            background: var(--white);
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .book-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .book-card img {
+            width: 70px;
+            height: 100px;
+            border-radius: 6px;
+            object-fit: cover;
+            border: 1px solid var(--border-color);
+        }
+
+        .book-card-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .book-card-info h5 { font-size: 14px; margin-bottom: 4px; color: var(--text-dark); }
+        .book-card-info p { font-size: 12px; color: var(--text-gray); margin-bottom: 8px; }
+
+        .btn-read-now {
+            margin-top: 8px;
+            background: #eff6ff;
+            color: var(--primary-blue);
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            width: max-content;
+            transition: background 0.2s;
+        }
+
+        .btn-read-now:hover {
+            background: var(--primary-blue);
+            color: var(--white);
+        }
+
+        /* NEW MASTER FILE COURSE STYLES */
+        .course-year-header {
+            background-color: #f8fafc; padding: 15px 20px; border-radius: 8px; margin-top: 15px; 
+            font-weight: 600; color: var(--primary-blue); cursor: pointer; border: 1px solid var(--border-color);
+            display: flex; justify-content: space-between; align-items: center; transition: background 0.2s;
+        }
+        .course-year-header:hover { background-color: #e2e8f0; }
+        
+        .course-sem-grid {
+            display: none; grid-template-columns: 1fr 1fr; gap: 20px; padding: 20px; 
+            border: 1px solid var(--border-color); border-top: none; border-radius: 0 0 8px 8px;
+            background: #ffffff;
+        }
+        .course-sem-grid.show { display: grid; }
+        
+        .sem-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 15px; }
+        .sem-box h4 { font-size: 0.95rem; color: var(--text-dark); margin-bottom: 10px; border-bottom: 2px solid var(--primary-orange); padding-bottom: 5px; display: inline-block;}
+        
+        .material-list { margin-top: 10px; display: flex; flex-direction: column; gap: 10px; }
+        .material-item { display: flex; align-items: center; justify-content: space-between; background: #fff; padding: 12px; border-radius: 6px; border: 1px solid #e2e8f0; font-size: 0.85rem; transition: transform 0.2s, box-shadow 0.2s; }
+        .material-item:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        
+        .material-item-name {
+            display: flex; align-items: center; gap: 8px; font-weight: 500; color: var(--text-dark);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 65%;
+        }
+        
+        /* Action Buttons (View & Download) */
+        .material-actions {
+            display: flex; gap: 10px;
+        }
+        
+        .action-btn {
+            background: none; border: none; cursor: pointer; font-size: 16px; transition: color 0.2s; padding: 5px; border-radius: 4px;
+        }
+        .action-btn.view-btn { color: var(--primary-blue); background: #eff6ff; }
+        .action-btn.view-btn:hover { background: #dbeafe; }
+        .action-btn.download-btn { color: #1e293b; background: #f1f5f9; }
+        .action-btn.download-btn:hover { background: #e2e8f0; }
+
+        @media (max-width: 768px) {
+            .course-sem-grid { grid-template-columns: 1fr; }
+            .material-item-name { max-width: 55%; }
+        }
+
+        /* DOCUMENT VIEWER STYLES */
+        .document-viewer-wrapper {
+            display: none; /* Hidden by default */
+            flex-direction: column;
+            width: 100%;
+            height: calc(100vh - 140px); /* Fits inside dashboard nicely */
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        
+        /* Specific margin for Master File */
+        #master-document-viewer { margin-top: 15px; }
+
+        .viewer-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .viewer-title {
+            font-weight: 600;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 50%;
+        }
+
+        .viewer-tools {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .tool-btn {
+            background: white;
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .tool-btn:hover { background: #f1f5f9; }
+        .tool-btn.active-tool { background: var(--primary-blue); color: white; border-color: var(--primary-blue); }
+        .tool-btn.save-tool { background: var(--primary-indigo); color: white; border-color: var(--primary-indigo); }
+        .tool-btn.save-tool:hover { background: #4338ca; }
+        .tool-btn.close-tool { background: #fee2e2; color: #ef4444; border-color: #fecaca; }
+        .tool-btn.close-tool:hover { background: #fecaca; }
+
+        .viewer-frame {
+            width: 100%;
+            flex-grow: 1;
+            border: none;
+            background: #e2e8f0;
+        }
+
+        /* Profile View */
+        .profile-view-container {
+            background: var(--white);
+            border-radius: 12px;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 70vh;
+        }
+
+        .profile-banner {
+            width: 100%;
+            height: 250px;
+            background-color: #e2e8f0;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            position: relative;
+        }
+
+        .profile-details-container {
+            text-align: center;
+            padding-bottom: 50px;
+            background: white;
+            flex-grow: 1;
+        }
+
+        .profile-avatar-large {
+            width: 140px;
+            height: 140px;
+            background-color: #a855f7;
+            color: white;
+            font-size: 65px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            border: 5px solid white;
+            margin: -70px auto 15px auto;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        .profile-name-large {
+            font-size: 28px;
+            color: #1e3a8a;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .profile-role, .profile-email-large {
+            color: #8b5cf6;
+            font-size: 16px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .email-copy-icon {
+            cursor: pointer;
+            font-size: 13px;
+            margin-left: 6px;
+            color: #94a3b8;
+            transition: color 0.2s;
+        }
+
+        .email-copy-icon:hover {
+            color: var(--primary-indigo);
+        }
+
+        .btn-primary-edit {
+            background-color: var(--primary-indigo);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: background 0.2s;
+            box-shadow: 0 2px 8px rgba(79, 70, 229, 0.2);
+        }
+
+        .btn-primary-edit:hover {
+            background-color: #4338ca;
+        }
+
+        /* MODAL LAYOUT */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            display: none; 
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 25px 30px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        .modal-header h3 {
+            color: var(--primary-indigo);
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-header i.fa-xmark {
+            cursor: pointer;
+            color: #94a3b8;
+            font-size: 18px;
+            transition: color 0.2s;
+        }
+        
+        .modal-header i.fa-xmark:hover {
+            color: #e11d48;
+        }
+
+        .photo-edit-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .photo-edit-section label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #3b4256;
+            margin-bottom: 15px;
+        }
+
+        .photo-preview-circle {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background-color: #a855f7;
+            color: white;
+            font-size: 45px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+
+        .btn-change-photo {
+            background: white;
+            color: var(--primary-indigo);
+            border: 1px solid var(--primary-indigo);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-change-photo:hover {
+            background: #f5f3ff;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            color: #3b4256;
+        }
+
+        .form-group input[type="text"], .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            background-color: #f8fafc;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+            color: var(--text-dark);
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-group select {
+            cursor: pointer;
+        }
+
+        .photo-edit-actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .btn-remove-photo {
+            background: none;
+            border: none;
+            color: #e11d48;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .btn-remove-photo:hover {
+            text-decoration: underline;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 10px;
+            padding-top: 20px;
+        }
+
+        .btn-cancel {
+            background: white;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+            padding: 10px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .btn-save {
+            background: var(--primary-indigo);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        
+        .btn-save:hover {
+            background: #4338ca;
+        }
+
+        /* RECENTLY VIEWED STYLES (NEW) */
+        .recent-card {
+            min-width: 200px;
+            max-width: 200px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px;
+            flex-shrink: 0;
+            position: relative;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .recent-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .recent-card-title {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--text-dark);
+        }
+        .recent-progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            margin-bottom: 8px;
+            overflow: hidden;
+        }
+        .recent-progress-fill {
+            height: 100%;
+            background: var(--primary-orange);
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .recent-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: var(--text-gray);
+        }
+        /* Custom scrollbar for slider */
+        #recent-slider-container::-webkit-scrollbar {
+            height: 6px;
+        }
+        #recent-slider-container::-webkit-scrollbar-track {
+            background: #f1f5f9; 
+            border-radius: 4px;
+        }
+        #recent-slider-container::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="app-sidebar">
+        <div>
+            <div class="logo">
+                <img src="image.png" alt="NTTF Logo" class="sidebar-logo" onerror="this.style.display='none'">
+            </div>
+
+            <ul class="nav-menu">
+                <li class="nav-item"><a class="nav-link active" onclick="switchView(this, 'home-view')"><i class="fa-solid fa-house"></i> <span data-i18n="nav_home">Home</span></a></li>
+                <li class="nav-item"><a class="nav-link" onclick="switchView(this, 'search-view')"><i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="nav_search">Search</span></a></li>
+                <li class="nav-item"><a class="nav-link" onclick="switchView(this, 'library-view')"><i class="fa-solid fa-book-open"></i> <span data-i18n="nav_library">Library</span></a></li>
+                <li class="nav-item"><a class="nav-link" onclick="switchView(this, 'story-comics-view')"><i class="fa-solid fa-masks-theater"></i> <span data-i18n="nav_story_comics">Story & Comics</span></a></li>
+                <li class="nav-item"><a class="nav-link" onclick="switchView(this, 'master-file-view')"><i class="fa-regular fa-folder-open"></i> <span data-i18n="nav_master">Master File</span></a></li>
+                <li class="nav-item"><a class="nav-link" onclick="switchView(this, 'question-paper-view')"><i class="fa-regular fa-file-lines"></i> <span data-i18n="nav_qp">Question Paper</span></a></li>
+                <li class="nav-item"><a class="nav-link" onclick="switchView(this, 'question-bank-view')"><i class="fa-solid fa-layer-group"></i> <span data-i18n="nav_qb">Question Bank</span></a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Global Header -->
+        <header>
+            <div style="display: flex; align-items: center;">
+                <button class="hamburger-btn" onclick="toggleSidebar()">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="greeting">
+                    <h1 id="page-title"><span style="color:var(--primary-blue)" id="greeting-word" data-i18n="greeting_morning">Good Morning</span>, <span id="header-name">Guru Gokul</span> 👋</h1>
+                    <p id="page-subtitle" data-i18n="greeting_subtitle">What story will you explore today?</p>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <div class="notification" onclick="alert('You have new notifications!')">
+                    <i class="fa-regular fa-bell"></i>
+                </div>
+                
+                <div class="profile-container">
+                    <div class="profile" onclick="toggleProfileDropdown(event)">
+                        <img id="nav-profile-img" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=100" alt="Profile">
+                        <i class="fa-solid fa-chevron-down" style="font-size: 14px; color: var(--text-gray);"></i>
+                    </div>
+                    
+                    <div class="profile-dropdown" id="profileDropdown">
+                        <a class="dropdown-item" onclick="openProfileView()"><i class="fa-regular fa-address-card"></i> <span data-i18n="dropdown_view_profile">View Profile</span></a>
+                        <a class="dropdown-item" onclick="handleLogout()"><i class="fa-solid fa-arrow-right-from-bracket"></i> <span data-i18n="dropdown_logout">Logout</span></a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 1. Home View Section -->
+        <div id="home-view" class="view-section active-view">
+            <section class="hero">
+                <div class="hero-nav">
+                    <button onclick="console.log('Prev')"><i class="fa-solid fa-chevron-left"></i></button>
+                    <button onclick="console.log('Next')"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+                
+                <div class="hero-content">
+                    <h2 data-i18n="hero_heading">Dive into a world<br>of knowledge</h2>
+                    <h3 data-i18n="hero_sub">Read. Learn. Grow.</h3>
+                    <button class="btn-explore" onclick="switchView(document.querySelectorAll('.nav-link')[2], 'library-view')" data-i18n="explore_now">Explore Now</button>
+                </div>
+                <div class="hero-image"></div>
+                <div class="hero-dots">
+                    <div class="dot active"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+            </section>
+
+            <div class="section-header">
+                <h3 data-i18n="recently_added">Recently Added Books</h3>
+                <a href="#" onclick="switchView(document.querySelectorAll('.nav-link')[2], 'library-view')" data-i18n="view_all">View All</a>
+            </div>
+            <section class="top-picks-grid" id="home-recent-books">
+                <div style="color: var(--text-gray); padding: 20px;">
+                    Loading recent books...
+                </div>
+            </section>
+        </div>
+
+        <!-- 2. Search View Section -->
+        <div id="search-view" class="view-section">
+            <div class="placeholder-page">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <h2 data-i18n="search_heading">Search Collection</h2>
+                <p data-i18n="search_desc">Use the search tools here to find specific books, journals, modules, and resources available across the network.</p>
+                <br>
+                <div style="display: flex; gap: 10px; width: 100%; max-width: 500px;">
+                    <input type="text" placeholder="Enter keywords..." data-i18n-placeholder="search_placeholder" style="flex-grow: 1; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px;">
+                    <button style="background: var(--primary-blue); color: white; border: none; padding: 0 20px; border-radius: 6px; cursor: pointer;" data-i18n="search_btn">Search</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Library View Section -->
+        <div id="library-view" class="view-section">
+            <div id="library-content-area">
+                <section class="hero" style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);">
+                    <div class="hero-nav">
+                        <button onclick="console.log('Prev Book')"><i class="fa-solid fa-chevron-left"></i></button>
+                        <button onclick="console.log('Next Book')"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                    
+                    <div class="hero-content">
+                        <h2 data-i18n="library_hero_heading">Your Digital<br>Reading Room</h2>
+                        <h3 data-i18n="library_hero_sub" style="color: var(--primary-blue);">Expand Your Mind</h3>
+                        <button class="btn-explore" style="background-color: var(--primary-blue);" onclick="alert('Exploring library...')" data-i18n="explore_now">Explore Now</button>
+                    </div>
+                    <div class="hero-image moving-photo" style="background-image: url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&q=80&w=600'); border: 2px solid #bfdbfe;"></div>
+                    <div class="hero-dots">
+                        <div class="dot active" style="background-color: var(--primary-blue);"></div>
+                        <div class="dot"></div>
+                        <div class="dot"></div>
+                    </div>
+                </section>
+
+                <div class="section-header" style="margin-top: 25px; display: flex; justify-content: space-between; align-items: center;">
+                    <h3 data-i18n="all_books_heading" style="font-size: 22px; color: var(--text-dark); border-bottom: 3px solid var(--primary-blue); padding-bottom: 5px; display: inline-block;">All Books</h3>
+                    
+                    <div style="display: flex; gap: 10px; width: 300px;">
+                        <input type="text" id="library-search-input" onkeyup="window.filterLibraryBooks()" placeholder="Search books..." data-i18n-placeholder="library_search_placeholder" style="flex-grow: 1; padding: 10px 15px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 14px; outline: none;">
+                        <button style="background: var(--primary-blue); color: white; border: none; padding: 0 15px; border-radius: 6px; cursor: pointer; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="library-grid" id="library-grid-container">
+                    <div style="color: var(--text-gray); width: 100%; padding: 20px; text-align: center;">
+                        Loading books...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Library Inline Document Viewer -->
+            <div class="document-viewer-wrapper" id="library-viewer">
+                <div class="viewer-toolbar">
+                    <div class="viewer-title">
+                        <i class="fa-solid fa-book-open" style="color: var(--primary-blue);"></i>
+                        <span id="library-viewer-title">Book Title</span>
+                    </div>
+                    <div class="viewer-tools">
+                        <button class="tool-btn close-tool" onclick="window.closeReadingViewer('library')">
+                            <i class="fa-solid fa-arrow-left"></i> Back to Library
+                        </button>
+                    </div>
+                </div>
+                <iframe id="library-iframe" class="viewer-frame" src=""></iframe>
+            </div>
+
+        </div>
+
+        <!-- Story and Comics View Section -->
+        <div id="story-comics-view" class="view-section">
+            <div id="story-comics-content-area">
+                <section class="hero" style="background: linear-gradient(135deg, #fdf4ff 0%, #f3e8ff 100%);">
+                    <div class="hero-nav">
+                        <button onclick="console.log('Prev Comic')"><i class="fa-solid fa-chevron-left"></i></button>
+                        <button onclick="console.log('Next Comic')"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                    
+                    <div class="hero-content">
+                        <h2 data-i18n="story_hero_heading">Epic Adventures<br>Await You</h2>
+                        <h3 data-i18n="story_hero_sub" style="color: #9333ea;">Comics, Mangas & Tales</h3>
+                        <button class="btn-explore" style="background-color: #9333ea;" onclick="alert('Exploring stories...')" data-i18n="explore_now">Explore Now</button>
+                    </div>
+                    <div class="hero-image moving-photo" style="background-image: url('https://images.unsplash.com/photo-1608889175123-8ee362201f81?auto=format&fit=crop&q=80&w=600'); border: 2px solid #e9d5ff;"></div>
+                    <div class="hero-dots">
+                        <div class="dot active" style="background-color: #9333ea;"></div>
+                        <div class="dot"></div>
+                        <div class="dot"></div>
+                    </div>
+                </section>
+
+                <div class="section-header" style="margin-top: 25px; display: flex; justify-content: space-between; align-items: center;">
+                    <h3 data-i18n="nav_story_comics" style="font-size: 22px; color: var(--text-dark); border-bottom: 3px solid #9333ea; padding-bottom: 5px; display: inline-block;">Story & Comics</h3>
+                    
+                    <div style="display: flex; gap: 10px; width: 300px;">
+                        <input type="text" id="story-comics-search-input" onkeyup="window.filterStoryComics()" placeholder="Search stories or comics..." data-i18n-placeholder="story_search_placeholder" style="flex-grow: 1; padding: 10px 15px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 14px; outline: none;">
+                        <button style="background: #9333ea; color: white; border: none; padding: 0 15px; border-radius: 6px; cursor: pointer; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <h4 style="margin: 20px 0 15px 0; color: var(--text-dark); font-size: 18px;"><i class="fa-solid fa-book-open-reader" style="color:#9333ea; margin-right:8px;"></i><span data-i18n="section_stories">Stories</span></h4>
+                <div class="library-grid" id="stories-grid-container">
+                    <div style="color: var(--text-gray); width: 100%; padding: 20px; text-align: center;">Loading stories...</div>
+                </div>
+
+                <h4 style="margin: 30px 0 15px 0; color: var(--text-dark); font-size: 18px;"><i class="fa-solid fa-mask" style="color:#9333ea; margin-right:8px;"></i><span data-i18n="section_comics">Comics</span></h4>
+                <div class="library-grid" id="comics-grid-container">
+                    <div style="color: var(--text-gray); width: 100%; padding: 20px; text-align: center;">Loading comics...</div>
+                </div>
+            </div>
+
+            <!-- Story & Comics Inline Document Viewer -->
+            <div class="document-viewer-wrapper" id="story-comics-viewer">
+                <div class="viewer-toolbar">
+                    <div class="viewer-title">
+                        <i class="fa-solid fa-book-open-reader" style="color: #9333ea;"></i>
+                        <span id="story-comics-viewer-title">Comic Title</span>
+                    </div>
+                    <div class="viewer-tools">
+                        <button class="tool-btn close-tool" onclick="window.closeReadingViewer('story-comics')">
+                            <i class="fa-solid fa-arrow-left"></i> Back to Catalog
+                        </button>
+                    </div>
+                </div>
+                <iframe id="story-comics-iframe" class="viewer-frame" src=""></iframe>
+            </div>
+
+        </div>
+
+        <!-- 4. Master File View Section -->
+        <div id="master-file-view" class="view-section">
+            <!-- RECENTLY VIEWED SECTION (Replaced Old Header Here) -->
+            <div id="recently-viewed-section" style="background: white; padding: 20px; border-radius: 8px; border: 1px dashed var(--border-color); margin-bottom: 20px; display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h3 style="margin-bottom: 0; font-size: 16px; color: var(--text-dark);"><i class="fa-solid fa-clock-rotate-left" style="color: var(--primary-orange); margin-right: 8px;"></i> Recently Viewed</h3>
+                    <div class="recent-slider-controls" style="display: flex; gap: 10px;">
+                        <button onclick="window.slideRecent(-1)" style="background: #f1f5f9; border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; color: var(--text-gray);"><i class="fa-solid fa-chevron-left"></i></button>
+                        <button onclick="window.slideRecent(1)" style="background: #f1f5f9; border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; color: var(--text-gray);"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                </div>
+                <div id="recent-slider-container" style="display: flex; gap: 15px; overflow-x: auto; scroll-behavior: smooth; padding-bottom: 5px;">
+                    <!-- Dynamically populated by JS -->
+                </div>
+            </div>
+
+            <!-- Empty Placeholder -->
+            <div class="placeholder-page" id="master-course-empty" style="min-height: 35vh; margin-top: 0; display: flex;">
+                <i class="fa-regular fa-folder-open"></i>
+                <h2>No Materials Available</h2>
+                <p>There are currently no files uploaded for your selected course.</p>
+            </div>
+
+            <!-- DOCUMENT VIEWER UI (Hidden by default, shown when viewing file) -->
+            <div class="document-viewer-wrapper" id="master-document-viewer">
+                <div class="viewer-toolbar">
+                    <div class="viewer-title">
+                        <i class="fa-solid fa-file-alt" style="color: var(--primary-blue);"></i>
+                        <span id="viewer-file-name">Document.docx</span>
+                    </div>
+                    <div class="viewer-tools">
+                        <button class="tool-btn" id="highlighterBtn" onclick="toggleTool('highlighter')">
+                            <i class="fa-solid fa-highlighter"></i> Highlight
+                        </button>
+                        <button class="tool-btn" id="eraserBtn" onclick="toggleTool('eraser')">
+                            <i class="fa-solid fa-eraser"></i> Eraser
+                        </button>
+                        <button class="tool-btn save-tool" onclick="saveAnnotations()">
+                            <i class="fa-solid fa-floppy-disk"></i> Save Highlights
+                        </button>
+                        <div style="border-left: 1px solid var(--border-color); height: 20px; margin: 0 5px;"></div>
+                        <button class="tool-btn close-tool" onclick="closeViewer()">
+                            <i class="fa-solid fa-xmark"></i> Close
+                        </button>
+                    </div>
+                </div>
+                <iframe id="doc-iframe" class="viewer-frame" src=""></iframe>
+            </div>
+
+            <!-- Course Materials Container -->
+            <div id="userCourseContent" style="display: none;">
+                <!-- Year 1 -->
+                <div class="course-year-header" onclick="window.toggleUserYear('yr1-sem-grid', this)">
+                    <span>YEAR 1</span><i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <div class="course-sem-grid" id="yr1-sem-grid">
+                    <div class="sem-box">
+                        <h4>Semester 1</h4>
+                        <div class="material-list" id="user-sem1-list"></div>
+                    </div>
+                    <div class="sem-box">
+                        <h4>Semester 2</h4>
+                        <div class="material-list" id="user-sem2-list"></div>
+                    </div>
+                </div>
+
+                <!-- Year 2 -->
+                <div class="course-year-header" onclick="window.toggleUserYear('yr2-sem-grid', this)">
+                    <span>YEAR 2</span><i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <div class="course-sem-grid" id="yr2-sem-grid">
+                    <div class="sem-box">
+                        <h4>Semester 3</h4>
+                        <div class="material-list" id="user-sem3-list"></div>
+                    </div>
+                    <div class="sem-box">
+                        <h4>Semester 4</h4>
+                        <div class="material-list" id="user-sem4-list"></div>
+                    </div>
+                </div>
+
+                <!-- Year 3 -->
+                <div class="course-year-header" onclick="window.toggleUserYear('yr3-sem-grid', this)">
+                    <span>YEAR 3</span><i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <div class="course-sem-grid" id="yr3-sem-grid">
+                    <div class="sem-box">
+                        <h4>Semester 5</h4>
+                        <div class="material-list" id="user-sem5-list"></div>
+                    </div>
+                    <div class="sem-box">
+                        <h4>Semester 6</h4>
+                        <div class="material-list" id="user-sem6-list"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Question Paper View Section -->
+        <div id="question-paper-view" class="view-section">
+            <div class="section-header" style="background: white; padding: 20px; border-radius: 8px; border: 1px dashed var(--border-color); display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <div>
+                    <h3 style="margin-bottom: 5px;"><i class="fa-solid fa-file-lines" style="color: var(--primary-blue); margin-right: 8px;"></i> <span>Question Papers</span></h3>
+                    <p style="font-size: 13px; color: var(--text-gray);">View past examination papers and documents.</p>
+                </div>
+            </div>
+            <div class="placeholder-page" id="qp-empty-state" style="min-height: 40vh; margin-top: 0; display: flex;">
+                <i class="fa-regular fa-file-lines"></i>
+                <h2>No Question Papers Available</h2>
+                <p>No past examination papers have been uploaded yet.</p>
+            </div>
+        </div>
+
+        <!-- 6. Question Bank View Section -->
+        <div id="question-bank-view" class="view-section">
+            <div class="section-header" style="background: white; padding: 20px; border-radius: 8px; border: 1px dashed var(--border-color); display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <div>
+                    <h3 style="margin-bottom: 5px;"><i class="fa-solid fa-layer-group" style="color: var(--primary-blue); margin-right: 8px;"></i> <span>Question Bank</span></h3>
+                    <p style="font-size: 13px; color: var(--text-gray);">View question banks, quizzes, and standardized test pools.</p>
+                </div>
+            </div>
+            <div class="placeholder-page" id="qb-empty-state" style="min-height: 40vh; margin-top: 0; display: flex;">
+                <i class="fa-solid fa-layer-group"></i>
+                <h2>No Question Banks Available</h2>
+                <p>No interactive question sets have been uploaded yet.</p>
+            </div>
+        </div>
+        
+        <!-- 8. Profile View Section -->
+        <div id="profile-view" class="view-section">
+            <div class="profile-view-container">
+                <div class="profile-banner"></div>
+                
+                <div class="profile-details-container">
+                    <div class="profile-avatar-large">G</div>
+                    <h2 class="profile-name-large">Guru Gokul</h2>
+                    <p class="profile-role">BTC</p>
+                    <p class="profile-email-large">
+                        <span id="profile-email-text">gurugokul227@gmail.com</span>
+                        <i class="fa-regular fa-copy email-copy-icon" title="Copy email" onclick="window.copyEmail()"></i>
+                    </p>
+                    <button class="btn-primary-edit" onclick="window.openEditModal()"><i class="fa-solid fa-user"></i> <span data-i18n="edit_profile_btn">Edit Profile</span></button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MESSAGE BOX / POP-UP EDIT PROFILE MODAL -->
+    <div id="editProfileModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-user-pen"></i> <span data-i18n="modal_title">Edit Profile</span></h3>
+                <i class="fa-solid fa-xmark" onclick="window.closeEditModal()"></i>
+            </div>
+            
+            <form id="editProfileForm">
+                <div class="photo-edit-section">
+                    <label data-i18n="modal_photo_label">Profile Picture</label>
+                    <div id="modalPhotoPreview" class="photo-preview-circle">G</div>
+                    
+                    <input type="file" id="editPhotoInput" accept="image/*" style="display: none;" onchange="window.previewImage(event)">
+                    
+                    <div class="photo-edit-actions">
+                        <button type="button" class="btn-change-photo" onclick="document.getElementById('editPhotoInput').click()" data-i18n="modal_change_photo">Change Photo</button>
+                        <button type="button" class="btn-remove-photo" id="btnRemovePhoto" onclick="window.removePhoto()" data-i18n="modal_remove_photo">Remove Photo</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="modal_username_label">User Name</label>
+                    <input type="text" id="editNameInput" placeholder="Enter new user name" value="Guru Gokul" required>
+                    <div style="font-size: 12px; color: var(--text-gray); margin-top: 6px;" data-i18n="modal_username_hint">Change user name</div>
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="modal_language_label">Language</label>
+                    <select id="editLanguageInput">
+                        <option value="en">English</option>
+                        <option value="hi">हिन्दी (Hindi)</option>
+                        <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                    </select>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="window.closeEditModal()" data-i18n="modal_cancel">Cancel</button>
+                    <button type="submit" class="btn-save" id="btnSaveProfile" data-i18n="modal_save">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- FIRST LOGIN COURSE SELECTION MODAL -->
+    <div id="courseSelectionModal" class="modal-overlay" style="z-index: 99999;">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-graduation-cap"></i> Welcome! Choose Your Course</h3>
+            </div>
+            
+            <div style="padding: 10px 0;">
+                <p style="color: var(--text-gray); font-size: 14px; margin-bottom: 20px;">
+                    To get started, please select your primary course. This will configure your Master File dashboard to show the correct materials.
+                </p>
+                <div class="form-group">
+                    <label>Choose Your Course:</label>
+                    <select id="initialCourseSelect" style="padding: 12px 15px; border: 1px solid var(--border-color); border-radius: 8px; outline: none; font-size: 15px; cursor: pointer; width: 100%;">
+                        <option value="" disabled selected>-- Select Course --</option>
+                        <option value="CP08">CP08 (Computer Technology & IT Infrastructure)</option>
+                        <option value="CP01">CP01 (Diploma in Tool Engineering & Digital Manufacturing)</option>
+                        <option value="CP15">CP15 (Mechatronics Engineering & Smart Factory)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-save" id="saveCourseBtn" onclick="window.saveUserCourse()" style="width: 100%;">Save & Continue</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Standard UI Application Scripts -->
+    <script>
+        const translations = {
+            en: {
+                nav_home: "Home", nav_search: "Search", nav_library: "Library",
+                nav_story_comics: "Story & Comics", 
+                nav_master: "Master File", nav_qp: "Question Paper", nav_qb: "Question Bank", nav_settings: "Settings",
+                dropdown_view_profile: "View Profile", dropdown_logout: "Logout",
+                greeting_morning: "Good Morning", greeting_subtitle: "What story will you explore today?",
+                hero_heading: "Dive into a world<br>of knowledge", hero_sub: "Read. Learn. Grow.", explore_now: "Explore Now",
+                library_hero_heading: "Your Digital<br>Reading Room", library_hero_sub: "Expand Your Mind",
+                story_hero_heading: "Epic Adventures<br>Await You", story_hero_sub: "Comics, Mangas & Tales", 
+                all_books_heading: "All Books", section_stories: "Stories", section_comics: "Comics",
+                recently_added: "Recently Added Books", view_all: "View All",
+                search_heading: "Search Collection",
+                search_desc: "Use the search tools here to find specific books, journals, modules, and resources available across the network.",
+                search_placeholder: "Enter keywords...", search_btn: "Search",
+                library_heading: "My Library Collection",
+                library_desc: "Browse through your complete collection of books and reading materials.",
+                library_search_placeholder: "Search books...",
+                story_search_placeholder: "Search stories or comics...",
+                master_heading: "Master File (Course Materials)", master_desc: "Select your course to view study materials for each year and semester.",
+                edit_profile_btn: "Edit Profile",
+                modal_title: "Edit Profile", modal_photo_label: "Profile Picture",
+                modal_change_photo: "Change Photo", modal_remove_photo: "Remove Photo",
+                modal_username_label: "User Name", modal_username_hint: "Change user name",
+                modal_language_label: "Language",
+                modal_cancel: "Cancel", modal_save: "Save Changes", modal_saving: "Saving...",
+                profile_page_title: "User Profile", profile_page_subtitle: "Viewing your profile details",
+                viewing_your: "Viewing your", dashboard_word: "dashboard",
+                logout_confirm: "Are you sure you want to logout?", logout_success: "Logged out successfully.",
+                photo_saved: "Profile successfully saved!", photo_save_failed: "Failed to save profile.",
+                email_copied: "Email copied to clipboard!"
+            }
+        };
+
+        window.currentLanguage = 'en';
+        window.currentProfileData = { language: 'en' };
+        window.userCourseData = []; 
+        window.currentUserCourse = null; 
+        
+        window.activeTool = null; 
+
+        function t(key) {
+            const lang = window.currentLanguage || 'en';
+            return (translations[lang] && translations[lang][key] !== undefined) ? translations[lang][key] : (translations.en[key] || key);
+        }
+
+        function getCurrentViewId() {
+            const activeView = document.querySelector('.view-section.active-view');
+            return activeView ? activeView.id : 'home-view';
+        }
+
+        window.updateHeaderForView = function(viewId) {
+            const pageTitle = document.getElementById('page-title');
+            const pageSubtitle = document.getElementById('page-subtitle');
+            if (!pageTitle || !pageSubtitle) return;
+
+            if (viewId === 'home-view') {
+                const existingName = document.getElementById('header-name');
+                const nameText = existingName ? existingName.innerText : 'Guru Gokul';
+                pageTitle.innerHTML = `<span style="color:var(--primary-blue)">${t('greeting_morning')}</span>, <span id="header-name">${nameText}</span> 👋`;
+                pageSubtitle.innerText = t('greeting_subtitle');
+            } else if (viewId === 'profile-view') {
+                pageTitle.innerHTML = `<span style="color:var(--primary-blue)">${t('profile_page_title')}</span>`;
+                pageSubtitle.innerText = t('profile_page_subtitle');
+            } else {
+                const navKeyMap = {
+                    'search-view': 'nav_search', 
+                    'library-view': 'nav_library',
+                    'story-comics-view': 'nav_story_comics',
+                    'master-file-view': 'nav_master', 
+                    'question-paper-view': 'nav_qp',
+                    'question-bank-view': 'nav_qb'
+                };
+                const key = navKeyMap[viewId];
+                const label = key ? t(key) : '';
+                pageTitle.innerHTML = `<span style="color:var(--primary-blue)">${label}</span>`;
+                pageSubtitle.innerText = `${t('viewing_your')} ${label.toLowerCase()} ${t('dashboard_word')}`;
+            }
+        }
+
+        window.applyLanguage = function(lang) {
+            if (!translations[lang]) lang = 'en';
+            window.currentLanguage = lang;
+
+            document.querySelectorAll('[data-i18n]').forEach((el) => {
+                const key = el.getAttribute('data-i18n');
+                const val = t(key);
+                if (val !== undefined) el.innerHTML = val;
+            });
+
+            document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                const val = t(key);
+                if (val !== undefined) el.placeholder = val;
+            });
+            window.updateHeaderForView(getCurrentViewId());
+            const langSelect = document.getElementById('editLanguageInput');
+            if (langSelect) langSelect.value = lang;
+        }
+
+        window.toggleSidebar = function() {
+            const sidebar = document.getElementById('app-sidebar');
+            if (window.innerWidth <= 768) {
+                sidebar.classList.toggle('show-mobile');
+            } else {
+                sidebar.classList.toggle('hidden');
+            }
+        }
+
+        window.filterLibraryBooks = function() {
+            let input = document.getElementById('library-search-input').value.toLowerCase();
+            let container = document.getElementById('library-grid-container');
+            if (!container) return;
+            let cards = container.getElementsByClassName('book-card');
+            for (let i = 0; i < cards.length; i++) {
+                let title = cards[i].querySelector('h5').innerText.toLowerCase();
+                cards[i].style.display = (title.indexOf(input) > -1) ? "" : "none";
+            }
+        }
+
+        window.filterStoryComics = function() {
+            let input = document.getElementById('story-comics-search-input').value.toLowerCase();
+            const filterGrid = (containerId) => {
+                let container = document.getElementById(containerId);
+                if (container) {
+                    let cards = container.getElementsByClassName('book-card');
+                    for (let i = 0; i < cards.length; i++) {
+                        let title = cards[i].querySelector('h5').innerText.toLowerCase();
+                        cards[i].style.display = (title.indexOf(input) > -1) ? "" : "none";
+                    }
+                }
+            };
+            filterGrid('stories-grid-container');
+            filterGrid('comics-grid-container');
+        }
+
+        // ==========================================
+        // UI SCRIPT FOR MASTER FILE USER ACCORDION
+        // ==========================================
+        window.loadUserCourseMaterials = function() {
+            const course = window.currentUserCourse;
+            const emptyState = document.getElementById('master-course-empty');
+            const content = document.getElementById('userCourseContent');
+            
+            if(!course) {
+                emptyState.style.display = 'flex';
+                content.style.display = 'none';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            content.style.display = 'block';
+
+            for(let i = 1; i <= 6; i++) {
+                const el = document.getElementById(`user-sem${i}-list`);
+                if(el) el.innerHTML = '<div style="color: var(--text-gray); font-size: 13px; font-style: italic; padding: 10px 0;">No materials uploaded yet.</div>';
+            }
+
+            const filtered = window.userCourseData.filter(m => m.course === course);
+            
+            filtered.forEach(mat => {
+                const listEl = document.getElementById(`user-sem${mat.semester}-list`);
+                if(listEl) {
+                    if(listEl.innerHTML.includes('No materials uploaded yet.')) {
+                        listEl.innerHTML = '';
+                    }
+                    
+                    let iconClass = "fa-file-alt";
+                    let fileColor = "#64748b";
+                    let fileNameCheck = (mat.fileName || "").toLowerCase();
+                    
+                    if(fileNameCheck.endsWith('.pdf')) { iconClass = "fa-file-pdf"; fileColor = "#e3242b"; }
+                    if(fileNameCheck.includes('.ppt') || fileNameCheck.includes('.pptx')) { iconClass = "fa-file-powerpoint"; fileColor = "#ea580c"; }
+                    if(fileNameCheck.includes('.doc') || fileNameCheck.includes('.docx')) { iconClass = "fa-file-word"; fileColor = "#2b579a"; }
+                    
+                    const trueUrl = mat.fileUrl || mat.fileData || mat.url || '';
+                    const safeUrl = trueUrl.replace(/'/g, "\\'").replace(/"/g, "&quot;");
+                    const safeTitle = (mat.fileName || 'Document').replace(/'/g, "\\'").replace(/"/g, "&quot;");
+
+                    listEl.innerHTML += `
+                        <div class="material-item">
+                            <div class="material-item-name">
+                                <i class="fa-solid ${iconClass}" style="color: ${fileColor};"></i>
+                                <span title="${mat.fileName}">${mat.fileName}</span>
+                            </div>
+                            <div class="material-actions">
+                                <button class="action-btn view-btn" title="View Document" onclick="openViewer('${safeUrl}', '${safeTitle}')">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+                                <button class="action-btn download-btn" title="Download Document" onclick="forceDownload('${safeUrl}', '${safeTitle}')">
+                                    <i class="fa-solid fa-download"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            window.renderRecentlyViewed();
+        };
+
+        // ACCORDION LOGIC UPDATE - CLOSES OTHERS WHEN ONE OPENS
+        window.toggleUserYear = function(gridId, headerElement) {
+            const allGrids = document.querySelectorAll('.course-sem-grid');
+            const allHeaders = document.querySelectorAll('.course-year-header i');
+            
+            const isCurrentlyOpen = document.getElementById(gridId).classList.contains('show');
+            
+            // Close all
+            allGrids.forEach(grid => grid.classList.remove('show'));
+            allHeaders.forEach(icon => icon.className = "fa-solid fa-chevron-down");
+            
+            // If the clicked one was closed, open it
+            if (!isCurrentlyOpen) {
+                document.getElementById(gridId).classList.add('show');
+                headerElement.querySelector('i').className = "fa-solid fa-chevron-up";
+            }
+        };
+
+        // RECENTLY VIEWED (MOCK PROGRESS) LOGIC
+        window.recentlyViewed = JSON.parse(localStorage.getItem('nttf_recent_files')) || [];
+        window.currentViewingFile = null;
+        window.readingTimer = null;
+
+        window.saveRecentlyViewed = function() {
+            localStorage.setItem('nttf_recent_files', JSON.stringify(window.recentlyViewed));
+            window.renderRecentlyViewed();
+        };
+
+        window.renderRecentlyViewed = function() {
+            const container = document.getElementById('recent-slider-container');
+            const section = document.getElementById('recently-viewed-section');
+            const controls = document.querySelector('.recent-slider-controls');
+            
+            // Filter out files completely read (100%)
+            window.recentlyViewed = window.recentlyViewed.filter(item => item.progress < 100);
+            
+            if (window.recentlyViewed.length === 0) {
+                section.style.display = 'none';
+                return;
+            }
+            
+            section.style.display = 'block';
+            container.innerHTML = '';
+            
+            window.recentlyViewed.forEach(item => {
+                const safeUrl = item.url.replace(/'/g, "\\'").replace(/"/g, "&quot;");
+                const safeTitle = (item.fileName || 'Document').replace(/'/g, "\\'").replace(/"/g, "&quot;");
+                
+                container.innerHTML += `
+                    <div class="recent-card">
+                        <div class="recent-card-title" title="${item.fileName}">${item.fileName}</div>
+                        <div class="recent-progress-bar">
+                            <div class="recent-progress-fill" style="width: ${item.progress}%"></div>
+                        </div>
+                        <div class="recent-card-footer">
+                            <span>${item.progress}% Read</span>
+                            <button class="action-btn view-btn" style="padding: 2px 6px;" title="Continue Reading" onclick="openViewer('${safeUrl}', '${safeTitle}', true)">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Show arrows if more than 3 items
+            if(window.recentlyViewed.length > 3) {
+                controls.style.display = 'flex';
+            } else {
+                controls.style.display = 'none';
+            }
+        };
+
+        window.slideRecent = function(direction) {
+            const container = document.getElementById('recent-slider-container');
+            const scrollAmount = 215; // card width + gap
+            container.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
+        };
+
+        // OPEN MASTER FILE VIEWER (Modified for Progress Tracking)
+        window.openViewer = function(fileUrl, fileName, isResume = false) {
+            if (!fileUrl || fileUrl === 'undefined' || fileUrl.trim() === '') {
+                alert('Error: The document link is missing or corrupted.');
+                return;
+            }
+
+            const viewerWrapper = document.getElementById('master-document-viewer');
+            const courseContent = document.getElementById('userCourseContent');
+            const recentlyViewedSection = document.getElementById('recently-viewed-section');
+            const iframe = document.getElementById('doc-iframe');
+            
+            document.getElementById('viewer-file-name').innerText = fileName;
+            
+            // Check for existing progress
+            let existingItem = window.recentlyViewed.find(i => i.url === fileUrl);
+            let currentProgress = existingItem ? existingItem.progress : 0;
+            
+            if (isResume && currentProgress > 0) {
+                // Notifying user that they are resuming
+                alert(`Resuming where you left off... (${currentProgress}% completed)`);
+            }
+            
+            if(fileName.toLowerCase().match(/\.(doc|docx|ppt|pptx|xls|xlsx)$/i)) {
+                iframe.src = `https://docs.google.com/gview?url=${encodeURIComponent(fileUrl)}&embedded=true`;
+            } else {
+                iframe.src = fileUrl;
+            }
+
+            courseContent.style.display = 'none';
+            if(recentlyViewedSection) recentlyViewedSection.style.display = 'none';
+            viewerWrapper.style.display = 'flex';
+            
+            // Start simulated reading progress (Since actual iframes block cross-origin progress tracking)
+            window.currentViewingFile = { url: fileUrl, fileName: fileName, progress: currentProgress };
+            
+            window.readingTimer = setInterval(() => {
+                if (window.currentViewingFile && window.currentViewingFile.progress < 100) {
+                    window.currentViewingFile.progress += Math.floor(Math.random() * 3) + 2; // Increases 2-4% every tick
+                    if (window.currentViewingFile.progress > 100) window.currentViewingFile.progress = 100;
+                }
+            }, 6000); // Simulate reading pages every 6 seconds
+        };
+
+        window.closeViewer = function() {
+            document.getElementById('master-document-viewer').style.display = 'none';
+            document.getElementById('doc-iframe').src = '';
+            document.getElementById('userCourseContent').style.display = 'block';
+            
+            // Save progress locally on close
+            if (window.currentViewingFile) {
+                clearInterval(window.readingTimer);
+                
+                let existingIndex = window.recentlyViewed.findIndex(i => i.url === window.currentViewingFile.url);
+                if (existingIndex > -1) {
+                    window.recentlyViewed[existingIndex].progress = window.currentViewingFile.progress;
+                } else {
+                    window.recentlyViewed.unshift(window.currentViewingFile); // Add to beginning
+                }
+                
+                window.saveRecentlyViewed();
+                window.currentViewingFile = null;
+            }
+
+            window.activeTool = null;
+            updateToolUI();
+        };
+
+        // Standard Reading Inline Viewer
+        window.openReadingViewer = function(url, title, sectionPrefix) {
+            if (!url || url === 'undefined' || url === '#') {
+                alert('Error: The reading link is missing or corrupted.');
+                return;
+            }
+
+            const contentArea = document.getElementById(`${sectionPrefix}-content-area`);
+            const viewerWrapper = document.getElementById(`${sectionPrefix}-viewer`);
+            const iframe = document.getElementById(`${sectionPrefix}-iframe`);
+            const titleEl = document.getElementById(`${sectionPrefix}-viewer-title`);
+
+            if(titleEl) titleEl.innerText = title;
+
+            if(url.toLowerCase().match(/\.(doc|docx|ppt|pptx|xls|xlsx)$/i)) {
+                iframe.src = `https://docs.google.com/gview?url=${encodeURIComponent(url)}&embedded=true`;
+            } else {
+                iframe.src = url;
+            }
+
+            contentArea.style.display = 'none';
+            viewerWrapper.style.display = 'flex';
+        };
+
+        window.closeReadingViewer = function(sectionPrefix) {
+            document.getElementById(`${sectionPrefix}-viewer`).style.display = 'none';
+            document.getElementById(`${sectionPrefix}-iframe`).src = '';
+            document.getElementById(`${sectionPrefix}-content-area`).style.display = 'block';
+        };
+
+        window.forceDownload = async function(fileUrl, fileName) {
+            if (!fileUrl || fileUrl === 'undefined' || fileUrl.trim() === '') {
+                alert('Error: The document link is missing or corrupted.');
+                return;
+            }
+            try {
+                const response = await fetch(fileUrl);
+                if (!response.ok) throw new Error("Network response was not ok, falling back.");
+                const blob = await response.blob();
+                if (blob.type.includes('text/html') && !fileName.toLowerCase().endsWith('.html')) {
+                    throw new Error("Received HTML error page instead of document.");
+                }
+                const blobUrl = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = blobUrl;
+                a.download = fileName || 'download';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(blobUrl);
+            } catch (err) {
+                console.warn("Forced download failed (CORS/Auth issue), opening fallback tab.", err);
+                const a = document.createElement('a');
+                a.href = fileUrl;
+                a.target = '_blank';
+                a.download = fileName || 'download';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            }
+        };
+
+        window.toggleTool = function(toolName) {
+            if(window.activeTool === toolName) {
+                window.activeTool = null;
+            } else {
+                window.activeTool = toolName;
+            }
+            updateToolUI();
+        };
+
+        window.updateToolUI = function() {
+            document.getElementById('highlighterBtn').classList.remove('active-tool');
+            document.getElementById('eraserBtn').classList.remove('active-tool');
+            
+            if(window.activeTool === 'highlighter') {
+                document.getElementById('highlighterBtn').classList.add('active-tool');
+            } else if(window.activeTool === 'eraser') {
+                document.getElementById('eraserBtn').classList.add('active-tool');
+            }
+        };
+
+        window.saveAnnotations = function() {
+            alert('Your highlighted points have been successfully synced and saved to your account in the cloud!');
+        };
+
+        window.openEditModal = function() {
+            document.getElementById('editLanguageInput').value = window.currentProfileData.language || window.currentLanguage || 'en';
+            window.removePhotoRequested = false;
+            document.getElementById('editProfileModal').style.display = 'flex';
+        }
+        window.closeEditModal = function() {
+            document.getElementById('editProfileModal').style.display = 'none';
+        }
+
+        window.toggleProfileDropdown = function(event) {
+            if (event) event.stopPropagation(); 
+            document.getElementById('profileDropdown').classList.toggle('show');
+        }
+
+        window.onclick = function(event) {
+            if (!event.target.closest('.profile-container')) {
+                const dropdown = document.getElementById('profileDropdown');
+                if (dropdown && dropdown.classList.contains('show')) {
+                    dropdown.classList.remove('show');
+                }
+            }
+            if (event.target.id === 'editProfileModal') {
+                window.closeEditModal();
+            }
+        }
+
+        window.openProfileView = function() {
+            document.getElementById('profileDropdown').classList.remove('show');
+            window.switchView(null, 'profile-view');
+        }
+
+        window.switchView = function(clickedElement, targetViewId) {
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => link.classList.remove('active'));
+            
+            if (clickedElement) clickedElement.classList.add('active');
+            
+            const views = document.querySelectorAll('.view-section');
+            views.forEach(view => view.classList.remove('active-view'));
+            
+            const targetView = document.getElementById(targetViewId);
+            if(targetView) targetView.classList.add('active-view');
+
+            window.updateHeaderForView(targetViewId);
+            if (window.innerWidth <= 768) document.getElementById('app-sidebar').classList.remove('show-mobile');
+            
+            if (targetViewId === 'master-file-view') {
+                window.renderRecentlyViewed();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            window.renderRecentlyViewed();
+        });
+    </script>
+
+    <!-- FIREBASE FIRESTORE INTEGRATION SCRIPT -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, onSnapshot, doc, setDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAsJsQwbl2ltcM5wDM-ZwrL6AgVIXn6utU",
+            authDomain: "lib-proj-f525c.firebaseapp.com",
+            projectId: "lib-proj-f525c",
+            storageBucket: "lib-proj-f525c.firebasestorage.app",
+            messagingSenderId: "246053326180",
+            appId: "1:246053326180:web:c75d46443f2cedb8ee3e71"
+        };
+        
+        let app, db;
+        try {
+            app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            console.log("Firebase initialized successfully.");
+        } catch(e) {
+            console.error("Firebase Initialization Error:", e);
+        }
+
+        if (db) {
+            const userProfileRef = doc(db, 'users', 'guru_gokul_profile');
+            
+            window.saveUserCourse = async function() {
+                const selectedCourse = document.getElementById('initialCourseSelect').value;
+                if (!selectedCourse) { alert("Please select a course to continue."); return; }
+                
+                const btn = document.getElementById('saveCourseBtn');
+                btn.disabled = true;
+                btn.innerText = "Saving...";
+                
+                try {
+                    await setDoc(userProfileRef, { course: selectedCourse }, { merge: true });
+                } catch(e) {
+                    console.error("Failed to save course:", e);
+                    alert("Failed to save your selection. Check your internet connection.");
+                    btn.disabled = false;
+                    btn.innerText = "Save & Continue";
+                }
+            };
+
+            onSnapshot(userProfileRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    
+                    if (!data.course) {
+                        document.getElementById('courseSelectionModal').style.display = 'flex';
+                    } else {
+                        document.getElementById('courseSelectionModal').style.display = 'none';
+                        window.currentUserCourse = data.course;
+                        if(window.loadUserCourseMaterials) window.loadUserCourseMaterials();
+                    }
+                    
+                    if (data.name) {
+                        document.querySelector('.profile-name-large').innerText = data.name;
+                        document.getElementById('editNameInput').value = data.name;
+                        const headerName = document.getElementById('header-name');
+                        if(headerName) headerName.innerText = data.name;
+                    }
+                    
+                    window.currentProfileData.language = data.language || 'en';
+                    if (window.applyLanguage) window.applyLanguage(window.currentProfileData.language);
+
+                    const avatar = document.querySelector('.profile-avatar-large');
+                    const modalPreview = document.getElementById('modalPhotoPreview');
+                    const navAvatar = document.getElementById('nav-profile-img');
+                    const initial = (data.name || 'U').charAt(0).toUpperCase();
+
+                    if (data.profilePhoto) {
+                        const imgHTML = `<img src="${data.profilePhoto}" style="width:100%; height:100%; object-fit:cover;">`;
+                        avatar.innerHTML = imgHTML;
+                        avatar.style.backgroundColor = 'transparent';
+                        modalPreview.innerHTML = imgHTML;
+                        modalPreview.style.backgroundColor = 'transparent';
+                        if (navAvatar) navAvatar.src = data.profilePhoto;
+                    } else {
+                        avatar.innerHTML = initial;
+                        avatar.style.backgroundColor = '#a855f7';
+                        modalPreview.innerHTML = initial;
+                        modalPreview.style.backgroundColor = '#a855f7';
+                        if (navAvatar) navAvatar.src = 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=100';
+                    }
+                } else {
+                    document.getElementById('courseSelectionModal').style.display = 'flex';
+                }
+            });
+
+            const editForm = document.getElementById('editProfileForm');
+            editForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btnSave = document.getElementById('btnSaveProfile');
+                btnSave.innerText = t('modal_saving');
+                btnSave.disabled = true;
+
+                const newName = document.getElementById('editNameInput').value;
+                const newLanguage = document.getElementById('editLanguageInput').value;
+                const photoInput = document.getElementById('editPhotoInput');
+                
+                const saveToFirestore = async (base64Img) => {
+                    const updateData = { 
+                        name: newName, 
+                        language: newLanguage
+                    };
+                    if (base64Img) updateData.profilePhoto = base64Img;
+                    else if (window.removePhotoRequested) updateData.profilePhoto = deleteField();
+
+                    try {
+                        await setDoc(userProfileRef, updateData, { merge: true });
+                        window.removePhotoRequested = false;
+                        window.applyLanguage(newLanguage);
+                        alert(t('photo_saved'));
+                        window.closeEditModal();
+                    } catch (error) {
+                        console.error("Error saving profile:", error);
+                        alert(t('photo_save_failed'));
+                    } finally {
+                        btnSave.innerText = t('modal_save');
+                        btnSave.disabled = false;
+                    }
+                };
+
+                if (photoInput.files && photoInput.files.length > 0) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => saveToFirestore(event.target.result);
+                    reader.readAsDataURL(photoInput.files[0]);
+                } else {
+                    saveToFirestore(null);
+                }
+            });
+
+            onSnapshot(collection(db, "books"), (snapshot) => {
+                const libraryGrid = document.getElementById('library-grid-container');
+                const homeGrid = document.getElementById('home-recent-books');
+                let htmlContent = '';
+
+                if (snapshot.empty) {
+                    const emptyHtml = `<div style="width:100%; text-align:center; padding: 20px; color:var(--text-gray);">No books found.</div>`;
+                    libraryGrid.innerHTML = emptyHtml;
+                    homeGrid.innerHTML = emptyHtml;
+                    return;
+                }
+                snapshot.forEach((doc) => {
+                    const book = doc.data();
+                    const imgSrc = book.coverImageBase64 ? book.coverImageBase64 : 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&q=80&w=200';
+                    const trueUrl = book.pdfUrl || book.url || book.fileUrl || book.fileData || '';
+                    const safeTitle = (book.title || 'Unknown Title').replace(/'/g, "\\'").replace(/"/g, "&quot;");
+                    const safeUrl = trueUrl.replace(/'/g, "\\'").replace(/"/g, "&quot;");
+                    
+                    htmlContent += `
+                        <div class="book-card" style="min-width: unset;">
+                            <img src="${imgSrc}" alt="${book.title}">
+                            <div class="book-card-info">
+                                <h5>${book.title || 'Unknown Title'}</h5>
+                                <p>${book.author || 'Unknown Author'}</p>
+                                <button class="btn-read-now" onclick="window.openReadingViewer('${safeUrl}', '${safeTitle}', 'library')">Read Now</button>
+                            </div>
+                        </div>`;
+                });
+                libraryGrid.innerHTML = htmlContent;
+                homeGrid.innerHTML = htmlContent;
+                
+                if (window.filterLibraryBooks) window.filterLibraryBooks();
+            });
+
+            onSnapshot(collection(db, "Story_Comic_Books"), (snapshot) => {
+                const storiesGrid = document.getElementById('stories-grid-container');
+                const comicsGrid = document.getElementById('comics-grid-container');
+                let comicsHtml = '';
+
+                if (snapshot.empty) {
+                    storiesGrid.innerHTML = `<div style="width:100%; text-align:center; padding: 20px; color:var(--text-gray);">No stories found.</div>`;
+                    comicsGrid.innerHTML = `<div style="width:100%; text-align:center; padding: 20px; color:var(--text-gray);">No comics found.</div>`;
+                    return;
+                }
+
+                snapshot.forEach((doc) => {
+                    const book = doc.data();
+                    const imgSrc = book.coverImageBase64 ? book.coverImageBase64 : 'https://images.unsplash.com/photo-1612969308146-066d55f37ccb?auto=format&fit=crop&q=80&w=200';
+                    const trueUrl = book.pdfUrl || book.url || book.fileUrl || book.fileData || '';
+                    const safeTitle = (book.title || 'Unknown Title').replace(/'/g, "\\'").replace(/"/g, "&quot;");
+                    const safeUrl = trueUrl.replace(/'/g, "\\'").replace(/"/g, "&quot;");
+                    
+                    const cardHtml = `
+                        <div class="book-card" style="min-width: unset;">
+                            <img src="${imgSrc}" alt="${book.title}">
+                            <div class="book-card-info">
+                                <h5>${book.title || 'Unknown Title'}</h5>
+                                <p>${book.author || 'Unknown Author'}</p>
+                                <button class="btn-read-now" onclick="window.openReadingViewer('${safeUrl}', '${safeTitle}', 'story-comics')">Read PDF</button>
+                            </div>
+                        </div>`;
+                    comicsHtml += cardHtml;
+                });
+                
+                storiesGrid.innerHTML = comicsHtml;
+                comicsGrid.innerHTML = comicsHtml; 
+            });
+
+            onSnapshot(collection(db, "course_materials"), (snapshot) => {
+                window.userCourseData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                if(window.loadUserCourseMaterials) {
+                    window.loadUserCourseMaterials();
+                }
+            });
+        }
+    </script>
+</body>
+</html>

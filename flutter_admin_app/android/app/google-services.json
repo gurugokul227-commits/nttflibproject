@@ -1,0 +1,42 @@
+{
+  "project_info": {
+    "project_number": "246053326180",
+    "project_id": "lib-proj-f525c",
+    "storage_bucket": "lib-proj-f525c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:246053326180:android:c75d46443f2cedb8ee3e71",
+        "android_client_info": {
+          "package_name": "com.nttf.booksphere.admin"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "246053326180-web.apps.googleusercontent.com",
+          "client_type": 3
+        },
+        {
+          "client_id": "246053326180-android.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.nttf.booksphere.admin",
+            "certificate_hash": "77873b32e7cad01cbbe4dec610671f6c9a52efd5"
+          }
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAsJsQwbl2ltcM5wDM-ZwrL6AgVIXn6utU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

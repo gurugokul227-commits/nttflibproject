@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="description" content="NTTF BookSphere Admin Application.">
+  <meta name="theme-color" content="#216FE8">
+
+  <!-- PWA & iOS Home Screen Meta Tags -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="BookSphere">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+  <!-- Favicon & Manifest -->
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+
+  <title>NTTF BookSphere Admin</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #FFFFFF;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    #booksphere-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 36px 24px 28px;
+      background: #FFFFFF;
+      transition: opacity 0.32s ease, visibility 0.32s ease;
+    }
+
+    #booksphere-loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .bs-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 340px;
+      margin: auto 0;
+    }
+
+    .bs-logo-card {
+      width: 112px;
+      height: 112px;
+      border-radius: 26px;
+      background: #FFFFFF;
+      padding: 8px;
+      box-shadow: 0 12px 32px rgba(33, 111, 232, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .bs-logo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 20px;
+    }
+
+    .bs-title {
+      margin: 0;
+      font-size: 25px;
+      font-weight: 800;
+      color: #1E293B;
+      letter-spacing: 0.2px;
+    }
+
+    .bs-subtitle {
+      margin: 8px 0 28px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      color: #FF8500;
+      text-transform: uppercase;
+    }
+
+    .bs-spinner {
+      width: 30px;
+      height: 30px;
+      border: 3px solid rgba(33, 111, 232, 0.16);
+      border-top-color: #216FE8;
+      border-radius: 50%;
+      animation: bs-spin 0.85s linear infinite;
+      margin-bottom: 14px;
+    }
+
+    @keyframes bs-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    #booksphere-loader-status {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: #64748B;
+    }
+
+    #booksphere-load-error {
+      display: none;
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 14px;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: #991B1B;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    #booksphere-load-error.visible {
+      display: block;
+    }
+
+    .bs-retry-btn {
+      margin-top: 12px;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 10px;
+      background: #216FE8;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .bs-footer {
+      font-size: 11px;
+      font-weight: 500;
+      color: #94A3B8;
+      letter-spacing: 0.3px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Branded Initial Splash Loader (prevents blank white screen before Flutter paints) -->
+  <div id="booksphere-loader" role="status" aria-live="polite">
+    <div></div>
+    <div class="bs-center">
+      <div class="bs-logo-card">
+        <img src="icons/Icon-192.png" alt="NTTF BookSphere Logo" width="96" height="96">
+      </div>
+      <h1 class="bs-title">NTTF BookSphere</h1>
+      <p class="bs-subtitle">Admin Application</p>
+      <div id="booksphere-spinner" class="bs-spinner"></div>
+      <p id="booksphere-loader-status">Starting BookSphere Web...</p>
+
+      <div id="booksphere-load-error">
+        <div id="booksphere-error-message">Unable to load NTTF BookSphere. Please check your connection and try again.</div>
+        <button class="bs-retry-btn" type="button" onclick="window.location.reload()">Retry</button>
+      </div>
+    </div>
+    <div class="bs-footer">Securing your future with your own hands</div>
+  </div>
+
+  <noscript>
+    <div style="padding:32px;text-align:center;font-family:sans-serif;">
+      <h2>JavaScript Required</h2>
+      <p>Please enable JavaScript to use NTTF BookSphere Admin.</p>
+    </div>
+  </noscript>
+
+  <script>
+    (function () {
+      let deferredInstallPrompt = null;
+      let swRegistration = null;
+      let updateAvailable = false;
+      let refreshing = false;
+      let swVersion = '1.0.1';
+      let stateListener = null;
+
+      function isStandaloneMode() {
+        return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      }
+
+      function notifyBridge() {
+        if (typeof stateListener === 'function') {
+          try {
+            stateListener();
+          } catch (_) {}
+        }
+      }
+
+      window.__booksphereShowLoadError = function (detail) {
+        const spinner = document.getElementById('booksphere-spinner');
+        const status = document.getElementById('booksphere-loader-status');
+        const box = document.getElementById('booksphere-load-error');
+        const msg = document.getElementById('booksphere-error-message');
+        if (spinner) spinner.style.display = 'none';
+        if (status) status.style.display = 'none';
+        if (msg && detail) {
+          msg.textContent = navigator.onLine
+            ? 'Loading error: ' + detail
+            : 'You appear to be offline and this app shell is not yet cached. Reconnect to the internet and tap Retry.';
+        }
+        if (box) box.classList.add('visible');
+      };
+
+      // Hide branded HTML loader smoothly as soon as Flutter renders its first frame
+      window.addEventListener('flutter-first-frame', function () {
+        const loader = document.getElementById('booksphere-loader');
+        if (loader) {
+          loader.classList.add('hidden');
+          setTimeout(function () {
+            loader.style.display = 'none';
+          }, 360);
+        }
+      });
+
+      // Fallback error notification if Flutter takes unusually long without network
+      setTimeout(function () {
+        const loader = document.getElementById('booksphere-loader');
+        if (loader && !loader.classList.contains('hidden') && !navigator.onLine) {
+          window.__booksphereShowLoadError('Offline startup timeout.');
+        }
+      }, 25000);
+
+      // Capture native Android/Desktop PWA install prompt
+      window.addEventListener('beforeinstallprompt', function (event) {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        notifyBridge();
+      });
+
+      window.addEventListener('appinstalled', function () {
+        deferredInstallPrompt = null;
+        notifyBridge();
+      });
+
+      window.addEventListener('online', notifyBridge);
+      window.addEventListener('offline', notifyBridge);
+
+      function trackInstallingWorker(worker) {
+        if (!worker) return;
+        worker.addEventListener('statechange', function () {
+          if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+            updateAvailable = true;
+            notifyBridge();
+          }
+        });
+      }
+
+      function readSwVersion(worker) {
+        if (!worker || typeof MessageChannel === 'undefined') return;
+        try {
+          const channel = new MessageChannel();
+          channel.port1.onmessage = function (ev) {
+            if (ev.data && ev.data.version) {
+              swVersion = ev.data.version;
+              notifyBridge();
+            }
+          };
+          worker.postMessage({ type: 'GET_VERSION' }, [channel.port2]);
+        } catch (_) {}
+      }
+
+      window.__bookspherePwa = {
+        get isStandalone() {
+          return isStandaloneMode();
+        },
+        get canInstall() {
+          return !!deferredInstallPrompt && !isStandaloneMode();
+        },
+        get updateAvailable() {
+          return updateAvailable;
+        },
+        get isOnline() {
+          return navigator.onLine !== false;
+        },
+        get swVersion() {
+          return swVersion;
+        },
+        set onStateChange(fn) {
+          stateListener = typeof fn === 'function' ? fn : null;
+        },
+        async promptInstall() {
+          if (!deferredInstallPrompt) return false;
+          try {
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            notifyBridge();
+            return !!(choice && choice.outcome === 'accepted');
+          } catch (_) {
+            return false;
+          }
+        },
+        async checkForUpdate() {
+          if (!swRegistration) return updateAvailable;
+          try {
+            await swRegistration.update();
+            if (swRegistration.waiting) {
+              updateAvailable = true;
+              notifyBridge();
+            }
+          } catch (_) {}
+          return updateAvailable;
+        },
+        applyUpdate() {
+          if (swRegistration && swRegistration.waiting) {
+            swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
+          } else {
+            window.location.reload();
+          }
+        }
+      };
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', async function () {
+          try {
+            // Remove legacy Flutter self-unregistering worker if present
+            const regs = await navigator.serviceWorker.getRegistrations();
+            for (const reg of regs) {
+              const scriptUrl = (reg.active && reg.active.scriptURL) || (reg.waiting && reg.waiting.scriptURL) || '';
+              if (scriptUrl.includes('flutter_service_worker.js')) {
+                await reg.unregister();
+              }
+            }
+
+            swRegistration = await navigator.serviceWorker.register('./sw.js', {
+              scope: './',
+              updateViaCache: 'none',
+            });
+
+            if (swRegistration.active) {
+              readSwVersion(swRegistration.active);
+            }
+
+            if (swRegistration.waiting && navigator.serviceWorker.controller) {
+              updateAvailable = true;
+              notifyBridge();
+            }
+
+            if (swRegistration.installing) {
+              trackInstallingWorker(swRegistration.installing);
+            }
+
+            swRegistration.addEventListener('updatefound', function () {
+              trackInstallingWorker(swRegistration.installing);
+            });
+
+            // Check for new deployments when user returns to the app or every 30 minutes
+            document.addEventListener('visibilitychange', function () {
+              if (document.visibilityState === 'visible' && swRegistration) {
+                swRegistration.update().catch(function () {});
+              }
+            });
+
+            setInterval(function () {
+              if (swRegistration && navigator.onLine) {
+                swRegistration.update().catch(function () {});
+              }
+            }, 30 * 60 * 1000);
+          } catch (err) {
+            console.warn('[BookSphere] Service Worker registration skipped:', err);
+          }
+        });
+
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (refreshing) return;
+          refreshing = true;
+          window.location.reload();
+        });
+      }
+    })();
+  </script>
+
+  <!-- PDF.js runtime required by syncfusion_flutter_pdfviewer on Web -->
+  <script type="module" async>
+    import * as pdfjsLib from 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.9.155/pdf.min.mjs';
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.9.155/pdf.worker.min.mjs';
+    window.pdfjsLib = pdfjsLib;
+  </script>
+
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

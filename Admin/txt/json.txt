@@ -1,0 +1,12 @@
+
+
+////////this is the packets of JSON//////////////
+
+Open your terminal/command prompt and run (ensure you have installed Google Cloud CLI):
+gcloud auth login
+
+Set your project:
+gcloud config set project lib-proj-f525c
+
+Apply the CORS configuration:
+gsutil cors set cors.json gs://lib-proj-f525c.firebasestorage.app

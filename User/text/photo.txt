@@ -1,0 +1,1748 @@
+WhatsApp Image 2026-07-28 at 10.05.03 AM.jpeg
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NTTF Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-orange: #f97316;
+            --primary-blue: #0266f2;
+            --primary-indigo: #4f46e5;
+            --sidebar-active-bg: #eff6ff;
+            --text-dark: #1e293b;
+            --text-gray: #64748b;
+            --text-light-blue: #3b82f6;
+            --bg-color: #f8fafc;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 260px;
+            background-color: var(--white);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: 0px 20px 20px 20px; 
+            border-right: 1px solid var(--border-color);
+            flex-shrink: 0;
+            transition: margin-left 0.3s ease; 
+            z-index: 1000;
+        }
+
+        .sidebar.hidden {
+            margin-left: -260px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: 0;
+                margin-left: -260px; 
+            }
+            .sidebar.show-mobile {
+                margin-left: 0;
+                box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+            }
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 0; 
+            margin-bottom: 10px;
+            width: 100%;
+        }
+        
+        .sidebar-logo {
+            width: 175px;
+            max-width: 75%;
+            height: auto;
+            display: block;
+        }
+
+        .nav-menu {
+            list-style: none;
+            flex-grow: 1;
+        }
+
+        .nav-item {
+            margin-bottom: 5px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: var(--text-gray);
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-link i {
+            width: 24px;
+            font-size: 18px;
+            margin-right: 15px;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background-color: var(--sidebar-active-bg);
+            color: var(--primary-blue);
+        }
+
+        .nav-link.active {
+            border-left: 4px solid var(--primary-orange);
+            border-radius: 0 8px 8px 0;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex-grow: 1;
+            padding: 20px 40px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-shrink: 0;
+        }
+
+        .hamburger-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--text-dark);
+            cursor: pointer;
+            margin-right: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            transition: background-color 0.2s;
+        }
+
+        .hamburger-btn:hover {
+            background-color: var(--sidebar-active-bg);
+            color: var(--primary-blue);
+        }
+
+        .greeting h1 {
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .greeting h1 span {
+            color: var(--primary-blue);
+        }
+
+        .greeting p {
+            color: var(--text-gray);
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .notification {
+            font-size: 20px;
+            color: var(--text-gray);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .notification::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 8px;
+            height: 8px;
+            background-color: red;
+            border-radius: 50%;
+        }
+        
+        /* Profile Dropdown Styles */
+        .profile-container {
+            position: relative;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+        
+        .profile:hover {
+            background: #f1f5f9;
+        }
+
+        .profile img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .profile-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            width: 160px;
+            display: none;
+            flex-direction: column;
+            z-index: 100;
+            margin-top: 10px;
+        }
+
+        .profile-dropdown.show {
+            display: flex;
+            animation: fadeIn 0.2s ease forwards;
+        }
+
+        .dropdown-item {
+            padding: 12px 15px;
+            color: var(--text-dark);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .dropdown-item:hover {
+            background: var(--bg-color);
+        }
+
+        .dropdown-item:first-child { border-radius: 8px 8px 0 0; }
+        .dropdown-item:last-child { 
+            border-radius: 0 0 8px 8px; 
+            border-top: 1px solid var(--border-color); 
+            color: #e11d48; 
+        }
+
+        /* View Section Toggling */
+        .view-section {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .view-section.active-view {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Placeholder Page Styles */
+        .placeholder-page {
+            background-color: var(--white);
+            border-radius: 16px;
+            padding: 60px 40px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+            margin-top: 20px;
+            min-height: 60vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .placeholder-page i {
+            font-size: 64px;
+            color: var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .placeholder-page h2 {
+            font-size: 28px;
+            color: var(--primary-blue);
+            margin-bottom: 10px;
+        }
+
+        .placeholder-page p {
+            color: var(--text-gray);
+            font-size: 16px;
+            max-width: 400px;
+            line-height: 1.5;
+        }
+
+        /* Hero Banner */
+        .hero {
+            background: linear-gradient(135deg, #f0f7ff 0%, #e0f2fe 100%);
+            border-radius: 16px;
+            padding: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .hero-content { z-index: 2; }
+        .hero h2 { font-size: 36px; margin-bottom: 10px; line-height: 1.2; }
+        .hero h3 { font-size: 28px; color: var(--primary-blue); margin-bottom: 20px; }
+        .btn-explore {
+            background-color: var(--primary-orange);
+            color: var(--white);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .hero-nav {
+            position: absolute;
+            width: 100%;
+            left: 0;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 20px;
+            z-index: 3;
+        }
+
+        .hero-nav button {
+            background: var(--white);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .hero-dots {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            background-color: rgba(2, 102, 242, 0.3);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .dot.active { width: 24px; border-radius: 4px; background-color: var(--primary-blue); }
+
+        .hero-image {
+            width: 300px;
+            height: 200px;
+            background: url('https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&q=80&w=400') no-repeat center center/cover;
+            border-radius: 12px;
+            mix-blend-mode: multiply;
+            opacity: 0.8;
+            z-index: 1;
+        }
+
+        @keyframes panImage {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+        .moving-photo {
+            animation: panImage 25s infinite alternate linear;
+            background-size: 150%;
+        }
+
+        /* Section Headers */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .section-header h3 { font-size: 18px; }
+        .section-header a { color: var(--primary-blue); text-decoration: none; font-size: 14px; font-weight: 500; }
+
+        /* Wishlist and History Layouts */
+        .top-picks-grid {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            padding-bottom: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .top-picks-grid::-webkit-scrollbar { height: 6px; }
+        .top-picks-grid::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+        .top-picks-grid::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .top-picks-grid::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Library Layouts */
+        .library-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            padding-bottom: 20px;
+        }
+
+        .book-card {
+            min-width: 250px;
+            background: var(--white);
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .book-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .book-card img {
+            width: 70px;
+            height: 100px;
+            border-radius: 6px;
+            object-fit: cover;
+            border: 1px solid var(--border-color);
+        }
+
+        .book-card-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .book-card-info h5 { font-size: 14px; margin-bottom: 4px; color: var(--text-dark); }
+        .book-card-info p { font-size: 12px; color: var(--text-gray); margin-bottom: 8px; }
+        .rating { font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+        .rating i { color: #f59e0b; }
+
+        .btn-read-now {
+            margin-top: 8px;
+            background: #eff6ff;
+            color: var(--primary-blue);
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            width: max-content;
+            transition: background 0.2s;
+        }
+
+        .btn-read-now:hover {
+            background: var(--primary-blue);
+            color: var(--white);
+        }
+
+        /* Custom Table Styles */
+        .file-table-container {
+            background: var(--white);
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            margin-top: 15px;
+        }
+        
+        .file-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .file-table th {
+            text-align: left;
+            padding: 16px 20px;
+            font-size: 13px;
+            color: var(--text-gray);
+            font-weight: 600;
+            text-transform: uppercase;
+            border-bottom: 1px solid #f1f5f9;
+            background-color: #f8fafc;
+            letter-spacing: 0.5px;
+        }
+
+        .file-table td {
+            padding: 16px 20px;
+            font-size: 15px;
+            border-bottom: 1px solid #f1f5f9;
+            color: var(--text-dark);
+            vertical-align: middle;
+        }
+
+        .file-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .file-name-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .file-name-cell i.fa-file-excel { color: #107c41; font-size: 22px; }
+        .file-name-cell i.fa-file-pdf { color: #e3242b; font-size: 22px; }
+        .file-name-cell i.fa-file-word { color: #2b579a; font-size: 22px; }
+        .file-name-cell i.fa-file-image { color: #0284c7; font-size: 22px; }
+        .file-name-cell i.fa-file { color: #64748b; font-size: 22px; }
+
+        .file-type, .file-size, .file-date {
+            color: #475569;
+            font-weight: 500;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .btn-action {
+            padding: 4px 12px;
+            border: none;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            width: 80px;
+            justify-content: center;
+            transition: opacity 0.2s;
+        }
+        
+        .btn-action:hover { opacity: 0.8; }
+        .btn-view { background-color: #e0f2fe; color: #0284c7; }
+        .btn-delete { background-color: #ffe4e6; color: #e11d48; }
+
+        /* Profile View */
+        .profile-view-container {
+            background: var(--white);
+            border-radius: 12px;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 70vh;
+        }
+
+        .profile-banner {
+            width: 100%;
+            height: 250px;
+            background-color: #e2e8f0;
+            background-image: url('WhatsApp Image 2026-07-28 at 10.05.03 AM.jpeg'); 
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            position: relative;
+        }
+
+        .profile-details-container {
+            text-align: center;
+            padding-bottom: 50px;
+            background: white;
+            flex-grow: 1;
+        }
+
+        .profile-avatar-large {
+            width: 140px;
+            height: 140px;
+            background-color: #a855f7;
+            color: white;
+            font-size: 65px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            border: 5px solid white;
+            margin: -70px auto 15px auto;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        .profile-name-large {
+            font-size: 28px;
+            color: #1e3a8a;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .profile-role, .profile-email-large {
+            color: #8b5cf6;
+            font-size: 16px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .email-copy-icon {
+            cursor: pointer;
+            font-size: 13px;
+            margin-left: 6px;
+            color: #94a3b8;
+            transition: color 0.2s;
+        }
+
+        .email-copy-icon:hover {
+            color: var(--primary-indigo);
+        }
+
+        .btn-primary-edit {
+            background-color: var(--primary-indigo);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: background 0.2s;
+            box-shadow: 0 2px 8px rgba(79, 70, 229, 0.2);
+        }
+
+        .btn-primary-edit:hover {
+            background-color: #4338ca;
+        }
+
+        /* MODAL LAYOUT - Message Box Pop-up Style */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            display: none; 
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 25px 30px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        .modal-header h3 {
+            color: var(--primary-indigo);
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-header i.fa-xmark {
+            cursor: pointer;
+            color: #94a3b8;
+            font-size: 18px;
+            transition: color 0.2s;
+        }
+        
+        .modal-header i.fa-xmark:hover {
+            color: #e11d48;
+        }
+
+        .photo-edit-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .photo-edit-section label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #3b4256;
+            margin-bottom: 15px;
+        }
+
+        .photo-preview-circle {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background-color: #a855f7;
+            color: white;
+            font-size: 45px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+
+        .btn-change-photo {
+            background: white;
+            color: var(--primary-indigo);
+            border: 1px solid var(--primary-indigo);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-change-photo:hover {
+            background: #f5f3ff;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            color: #3b4256;
+        }
+
+        .form-group input[type="text"], .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            background-color: #f8fafc;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+            color: var(--text-dark);
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-group select {
+            cursor: pointer;
+        }
+
+        .photo-edit-actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .btn-remove-photo {
+            background: none;
+            border: none;
+            color: #e11d48;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .btn-remove-photo:hover {
+            text-decoration: underline;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 10px;
+            padding-top: 20px;
+        }
+
+        .btn-cancel {
+            background: white;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+            padding: 10px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .btn-save {
+            background: var(--primary-indigo);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        
+        .btn-save:hover {
+            background: #4338ca;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="app-sidebar">
+        <div>
+            <div class="logo">
+                <img src="image.png" alt="NTTF Logo" class="sidebar-logo" onerror="this.style.display='none'">
+            </div>
+
+            <ul class="nav-menu">
+                <li class="nav-item"><a class="nav-link active" onclick="switchView(this, 'home-view')"><i class="fa-solid fa-house"></i> <span data-i18n="nav_home">Home</span></a></li>
+                <li class="nav-item"><a class="nav-link" onclick="switchView(this, 'search-view')"><i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="nav_search">Search</span></a></li>
+                <li class="nav-item"><a class="nav-link" onclick="switchView(this, 'library-view')"><i class="fa-solid fa-book-open"></i> <span data-i18n="nav_library">Library</span></a></li>
+                <li class="nav-item"><a class="nav-link" onclick="switchView(this, 'story-comics-view')"><i class="fa-solid fa-masks-theater"></i> <span data-i18n="nav_story_comics">Story & Comics</span></a></li>
+                <li class="nav-item"><a class="nav-link" onclick="switchView(this, 'master-file-view')"><i class="fa-regular fa-folder-open"></i> <span data-i18n="nav_master">Master File</span></a></li>
+                <li class="nav-item"><a class="nav-link" onclick="switchView(this, 'question-paper-view')"><i class="fa-regular fa-file-lines"></i> <span data-i18n="nav_qp">Question Paper</span></a></li>
+                <li class="nav-item"><a class="nav-link" onclick="switchView(this, 'question-bank-view')"><i class="fa-solid fa-layer-group"></i> <span data-i18n="nav_qb">Question Bank</span></a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Global Header -->
+        <header>
+            <div style="display: flex; align-items: center;">
+                <button class="hamburger-btn" onclick="toggleSidebar()">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="greeting">
+                    <h1 id="page-title"><span style="color:var(--primary-blue)" id="greeting-word" data-i18n="greeting_morning">Good Morning</span>, <span id="header-name">Guru Gokul</span> 👋</h1>
+                    <p id="page-subtitle" data-i18n="greeting_subtitle">What story will you explore today?</p>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <div class="notification" onclick="alert('You have new notifications!')">
+                    <i class="fa-regular fa-bell"></i>
+                </div>
+                
+                <div class="profile-container">
+                    <div class="profile" onclick="toggleProfileDropdown()">
+                        <img id="nav-profile-img" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=100" alt="Profile">
+                        <i class="fa-solid fa-chevron-down" style="font-size: 12px; color: var(--text-gray);"></i>
+                    </div>
+                    
+                    <div class="profile-dropdown" id="profileDropdown">
+                        <a class="dropdown-item" onclick="openProfileView()"><i class="fa-regular fa-user"></i> <span data-i18n="dropdown_view_profile">View Profile</span></a>
+                        <a class="dropdown-item" onclick="handleLogout()"><i class="fa-solid fa-arrow-right-from-bracket"></i> <span data-i18n="dropdown_logout">Logout</span></a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 1. Home View Section -->
+        <div id="home-view" class="view-section active-view">
+            <section class="hero">
+                <div class="hero-nav">
+                    <button onclick="console.log('Prev')"><i class="fa-solid fa-chevron-left"></i></button>
+                    <button onclick="console.log('Next')"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+                
+                <div class="hero-content">
+                    <h2 data-i18n="hero_heading">Dive into a world<br>of knowledge</h2>
+                    <h3 data-i18n="hero_sub">Read. Learn. Grow.</h3>
+                    <button class="btn-explore" onclick="switchView(document.querySelectorAll('.nav-link')[2], 'library-view')" data-i18n="explore_now">Explore Now</button>
+                </div>
+                <div class="hero-image"></div>
+                <div class="hero-dots">
+                    <div class="dot active"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+            </section>
+
+            <div class="section-header">
+                <h3 data-i18n="recently_added">Recently Added Books</h3>
+                <a href="#" onclick="switchView(document.querySelectorAll('.nav-link')[2], 'library-view')" data-i18n="view_all">View All</a>
+            </div>
+            <section class="top-picks-grid" id="home-recent-books">
+                <div style="color: var(--text-gray); padding: 20px;">
+                    Loading recent books from database...
+                </div>
+            </section>
+        </div>
+
+        <!-- 2. Search View Section -->
+        <div id="search-view" class="view-section">
+            <div class="placeholder-page">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <h2 data-i18n="search_heading">Search Database</h2>
+                <p data-i18n="search_desc">Use the search tools here to find specific books, journals, modules, and resources available across the network.</p>
+                <br>
+                <div style="display: flex; gap: 10px; width: 100%; max-width: 500px;">
+                    <input type="text" placeholder="Enter keywords..." data-i18n-placeholder="search_placeholder" style="flex-grow: 1; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px;">
+                    <button style="background: var(--primary-blue); color: white; border: none; padding: 0 20px; border-radius: 6px; cursor: pointer;" data-i18n="search_btn">Search</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Library View Section -->
+        <div id="library-view" class="view-section">
+            <section class="hero" style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);">
+                <div class="hero-nav">
+                    <button onclick="console.log('Prev Book')"><i class="fa-solid fa-chevron-left"></i></button>
+                    <button onclick="console.log('Next Book')"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+                
+                <div class="hero-content">
+                    <h2 data-i18n="library_hero_heading">Your Digital<br>Reading Room</h2>
+                    <h3 data-i18n="library_hero_sub" style="color: var(--primary-blue);">Expand Your Mind</h3>
+                    <button class="btn-explore" style="background-color: var(--primary-blue);" onclick="alert('Exploring library...')" data-i18n="explore_now">Explore Now</button>
+                </div>
+                <div class="hero-image moving-photo" style="background-image: url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&q=80&w=600'); border: 2px solid #bfdbfe;"></div>
+                <div class="hero-dots">
+                    <div class="dot active" style="background-color: var(--primary-blue);"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+            </section>
+
+            <div class="section-header" style="margin-top: 25px; display: flex; justify-content: space-between; align-items: center;">
+                <h3 data-i18n="all_books_heading" style="font-size: 22px; color: var(--text-dark); border-bottom: 3px solid var(--primary-blue); padding-bottom: 5px; display: inline-block;">All Books</h3>
+                
+                <div style="display: flex; gap: 10px; width: 300px;">
+                    <input type="text" id="library-search-input" onkeyup="window.filterLibraryBooks()" placeholder="Search books..." data-i18n-placeholder="library_search_placeholder" style="flex-grow: 1; padding: 10px 15px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 14px; outline: none;">
+                    <button style="background: var(--primary-blue); color: white; border: none; padding: 0 15px; border-radius: 6px; cursor: pointer; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="library-grid" id="library-grid-container">
+                <div style="color: var(--text-gray); width: 100%; padding: 20px; text-align: center;">
+                    Loading books from database...
+                </div>
+            </div>
+        </div>
+
+        <!-- Story and Comics View Section -->
+        <div id="story-comics-view" class="view-section">
+            <section class="hero" style="background: linear-gradient(135deg, #fdf4ff 0%, #f3e8ff 100%);">
+                <div class="hero-nav">
+                    <button onclick="console.log('Prev Comic')"><i class="fa-solid fa-chevron-left"></i></button>
+                    <button onclick="console.log('Next Comic')"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+                
+                <div class="hero-content">
+                    <h2 data-i18n="story_hero_heading">Epic Adventures<br>Await You</h2>
+                    <h3 data-i18n="story_hero_sub" style="color: #9333ea;">Comics, Mangas & Tales</h3>
+                    <button class="btn-explore" style="background-color: #9333ea;" onclick="alert('Exploring stories...')" data-i18n="explore_now">Explore Now</button>
+                </div>
+                <div class="hero-image moving-photo" style="background-image: url('https://images.unsplash.com/photo-1608889175123-8ee362201f81?auto=format&fit=crop&q=80&w=600'); border: 2px solid #e9d5ff;"></div>
+                <div class="hero-dots">
+                    <div class="dot active" style="background-color: #9333ea;"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+            </section>
+
+            <!-- Grid Header and Search Bar -->
+            <div class="section-header" style="margin-top: 25px; display: flex; justify-content: space-between; align-items: center;">
+                <h3 data-i18n="nav_story_comics" style="font-size: 22px; color: var(--text-dark); border-bottom: 3px solid #9333ea; padding-bottom: 5px; display: inline-block;">Story & Comics</h3>
+                
+                <div style="display: flex; gap: 10px; width: 300px;">
+                    <input type="text" id="story-comics-search-input" onkeyup="window.filterStoryComics()" placeholder="Search stories or comics..." data-i18n-placeholder="story_search_placeholder" style="flex-grow: 1; padding: 10px 15px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 14px; outline: none;">
+                    <button style="background: #9333ea; color: white; border: none; padding: 0 15px; border-radius: 6px; cursor: pointer; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stories Sub-Section -->
+            <h4 style="margin: 20px 0 15px 0; color: var(--text-dark); font-size: 18px;"><i class="fa-solid fa-book-open-reader" style="color:#9333ea; margin-right:8px;"></i><span data-i18n="section_stories">Stories</span></h4>
+            <div class="library-grid" id="stories-grid-container">
+                <div style="color: var(--text-gray); width: 100%; padding: 20px; text-align: center;">Loading stories...</div>
+            </div>
+
+            <!-- Comics Sub-Section -->
+            <h4 style="margin: 30px 0 15px 0; color: var(--text-dark); font-size: 18px;"><i class="fa-solid fa-mask" style="color:#9333ea; margin-right:8px;"></i><span data-i18n="section_comics">Comics</span></h4>
+            <div class="library-grid" id="comics-grid-container">
+                <div style="color: var(--text-gray); width: 100%; padding: 20px; text-align: center;">Loading comics...</div>
+            </div>
+        </div>
+
+        <!-- 4. Master File View Section -->
+        <div id="master-file-view" class="view-section">
+            <div class="section-header" style="background: white; padding: 20px; border-radius: 8px; border: 1px dashed var(--border-color); display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <div>
+                    <h3 style="margin-bottom: 5px;"><i class="fa-solid fa-cloud-arrow-up" style="color: var(--primary-blue); margin-right: 8px;"></i> <span data-i18n="master_heading">Upload Master File</span></h3>
+                    <p style="font-size: 13px; color: var(--text-gray);" data-i18n="master_desc">Upload files to populate the repository database.</p>
+                </div>
+            </div>
+            <div class="placeholder-page" id="master-empty-state" style="min-height: 40vh; margin-top: 0; display: flex;">
+                <i class="fa-regular fa-folder-open"></i>
+                <h2 data-i18n="master_empty_title">No Files Uploaded Yet</h2>
+                <p data-i18n="master_empty_desc">No files are currently available in the master repository.</p>
+            </div>
+            <div class="file-table-container" id="master-table-view" style="display: none;">
+                <table class="file-table">
+                    <thead><tr><th data-i18n="th_filename">FILE NAME</th><th data-i18n="th_type">TYPE</th><th data-i18n="th_size">SIZE</th><th data-i18n="th_date">UPLOAD DATE</th><th data-i18n="th_actions">ACTIONS</th></tr></thead>
+                    <tbody id="master-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 5. Question Paper View Section -->
+        <div id="question-paper-view" class="view-section">
+            <div class="section-header" style="background: white; padding: 20px; border-radius: 8px; border: 1px dashed var(--border-color); display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <div>
+                    <h3 style="margin-bottom: 5px;"><i class="fa-solid fa-cloud-arrow-up" style="color: var(--primary-blue); margin-right: 8px;"></i> <span data-i18n="qp_heading">Upload Question Paper</span></h3>
+                    <p style="font-size: 13px; color: var(--text-gray);" data-i18n="qp_desc">Upload previous semester exam papers and documents.</p>
+                </div>
+            </div>
+            <div class="placeholder-page" id="qp-empty-state" style="min-height: 40vh; margin-top: 0; display: flex;">
+                <i class="fa-regular fa-file-lines"></i>
+                <h2 data-i18n="qp_empty_title">No Question Papers Uploaded</h2>
+                <p data-i18n="qp_empty_desc">No past examination papers are currently available.</p>
+            </div>
+            <div class="file-table-container" id="qp-table-view" style="display: none;">
+                <table class="file-table">
+                    <thead><tr><th data-i18n="th_filename">FILE NAME</th><th data-i18n="th_type">TYPE</th><th data-i18n="th_size">SIZE</th><th data-i18n="th_date">UPLOAD DATE</th><th data-i18n="th_actions">ACTIONS</th></tr></thead>
+                    <tbody id="qp-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 6. Question Bank View Section -->
+        <div id="question-bank-view" class="view-section">
+            <div class="section-header" style="background: white; padding: 20px; border-radius: 8px; border: 1px dashed var(--border-color); display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <div>
+                    <h3 style="margin-bottom: 5px;"><i class="fa-solid fa-cloud-arrow-up" style="color: var(--primary-blue); margin-right: 8px;"></i> <span data-i18n="qb_heading">Upload Question Bank</span></h3>
+                    <p style="font-size: 13px; color: var(--text-gray);" data-i18n="qb_desc">Upload question banks, quizzes, and standardized test pools.</p>
+                </div>
+            </div>
+            <div class="placeholder-page" id="qb-empty-state" style="min-height: 40vh; margin-top: 0; display: flex;">
+                <i class="fa-solid fa-layer-group"></i>
+                <h2 data-i18n="qb_empty_title">No Question Banks Uploaded</h2>
+                <p data-i18n="qb_empty_desc">No interactive question sets are currently available.</p>
+            </div>
+            <div class="file-table-container" id="qb-table-view" style="display: none;">
+                <table class="file-table">
+                    <thead><tr><th data-i18n="th_filename">FILE NAME</th><th data-i18n="th_type">TYPE</th><th data-i18n="th_size">SIZE</th><th data-i18n="th_date">UPLOAD DATE</th><th data-i18n="th_actions">ACTIONS</th></tr></thead>
+                    <tbody id="qb-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- 8. Profile View Section -->
+        <div id="profile-view" class="view-section">
+            <div class="profile-view-container">
+                <div class="profile-banner"></div>
+                
+                <div class="profile-details-container">
+                    <div class="profile-avatar-large">G</div>
+                    <h2 class="profile-name-large">Guru Gokul</h2>
+                    <p class="profile-role">BTC</p>
+                    <p class="profile-email-large">
+                        <span id="profile-email-text">gurugokul227@gmail.com</span>
+                        <i class="fa-regular fa-copy email-copy-icon" title="Copy email" onclick="window.copyEmail()"></i>
+                    </p>
+                    <button class="btn-primary-edit" onclick="window.openEditModal()"><i class="fa-solid fa-user"></i> <span data-i18n="edit_profile_btn">Edit Profile</span></button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MESSAGE BOX / POP-UP EDIT PROFILE MODAL -->
+    <div id="editProfileModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-user-pen"></i> <span data-i18n="modal_title">Edit Profile</span></h3>
+                <i class="fa-solid fa-xmark" onclick="window.closeEditModal()"></i>
+            </div>
+            
+            <form id="editProfileForm">
+                <div class="photo-edit-section">
+                    <label data-i18n="modal_photo_label">Profile Picture</label>
+                    <div id="modalPhotoPreview" class="photo-preview-circle">G</div>
+                    
+                    <input type="file" id="editPhotoInput" accept="image/*" style="display: none;" onchange="window.previewImage(event)">
+                    
+                    <div class="photo-edit-actions">
+                        <button type="button" class="btn-change-photo" onclick="document.getElementById('editPhotoInput').click()" data-i18n="modal_change_photo">Change Photo</button>
+                        <button type="button" class="btn-remove-photo" id="btnRemovePhoto" onclick="window.removePhoto()" data-i18n="modal_remove_photo">Remove Photo</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="modal_username_label">User Name</label>
+                    <input type="text" id="editNameInput" placeholder="Enter new user name" value="Guru Gokul" required>
+                    <div style="font-size: 12px; color: var(--text-gray); margin-top: 6px;" data-i18n="modal_username_hint">Change user name</div>
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="modal_language_label">Language</label>
+                    <select id="editLanguageInput">
+                        <option value="en">English</option>
+                        <option value="hi">हिन्दी (Hindi)</option>
+                        <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                    </select>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="window.closeEditModal()" data-i18n="modal_cancel">Cancel</button>
+                    <button type="submit" class="btn-save" id="btnSaveProfile" data-i18n="modal_save">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Standard UI Application Scripts -->
+    <script>
+        const translations = {
+            en: {
+                nav_home: "Home", nav_search: "Search", nav_library: "Library",
+                nav_story_comics: "Story & Comics", 
+                nav_master: "Master File", nav_qp: "Question Paper", nav_qb: "Question Bank", nav_settings: "Settings",
+                dropdown_view_profile: "View Profile", dropdown_logout: "Logout",
+                greeting_morning: "Good Morning", greeting_subtitle: "What story will you explore today?",
+                hero_heading: "Dive into a world<br>of knowledge", hero_sub: "Read. Learn. Grow.", explore_now: "Explore Now",
+                library_hero_heading: "Your Digital<br>Reading Room", library_hero_sub: "Expand Your Mind",
+                story_hero_heading: "Epic Adventures<br>Await You", story_hero_sub: "Comics, Mangas & Tales", 
+                all_books_heading: "All Books", section_stories: "Stories", section_comics: "Comics",
+                recently_added: "Recently Added Books", view_all: "View All",
+                search_heading: "Search Database",
+                search_desc: "Use the search tools here to find specific books, journals, modules, and resources available across the network.",
+                search_placeholder: "Enter keywords...", search_btn: "Search",
+                library_heading: "My Library Collection",
+                library_desc: "Browse through your complete collection of books and reading materials.",
+                library_search_placeholder: "Search books...",
+                story_search_placeholder: "Search stories or comics...",
+                master_heading: "Upload Master File", master_desc: "Upload files to populate the repository database.",
+                master_empty_title: "No Files Uploaded Yet", master_empty_desc: "No files are currently available in the master repository.",
+                qp_heading: "Upload Question Paper", qp_desc: "Upload previous semester exam papers and documents.",
+                qp_empty_title: "No Question Papers Uploaded", qp_empty_desc: "No past examination papers are currently available.",
+                qb_heading: "Upload Question Bank", qb_desc: "Upload question banks, quizzes, and standardized test pools.",
+                qb_empty_title: "No Question Banks Uploaded", qb_empty_desc: "No interactive question sets are currently available.",
+                th_filename: "FILE NAME", th_type: "TYPE", th_size: "SIZE", th_date: "UPLOAD DATE", th_actions: "ACTIONS",
+                settings_heading: "Settings", settings_desc: "Manage your application preferences, notifications, and privacy settings here.",
+                edit_profile_btn: "Edit Profile",
+                modal_title: "Edit Profile", modal_photo_label: "Profile Picture",
+                modal_change_photo: "Change Photo", modal_remove_photo: "Remove Photo",
+                modal_username_label: "User Name", modal_username_hint: "Change user name",
+                modal_language_label: "Language",
+                modal_cancel: "Cancel", modal_save: "Save Changes", modal_saving: "Saving...",
+                profile_page_title: "User Profile", profile_page_subtitle: "Viewing your profile details",
+                viewing_your: "Viewing your", dashboard_word: "dashboard",
+                logout_confirm: "Are you sure you want to logout?", logout_success: "Logged out successfully.",
+                photo_saved: "Profile successfully saved to Database!", photo_save_failed: "Failed to save profile to database.",
+                email_copied: "Email copied to clipboard!"
+            },
+            hi: {
+                nav_home: "होम", nav_search: "खोजें", nav_library: "लाइब्रेरी",
+                nav_story_comics: "कहानियां और कॉमिक्स", 
+                nav_master: "मास्टर फाइल", nav_qp: "प्रश्न पत्र", nav_qb: "प्रश्न बैंक", nav_settings: "सेटिंग्स",
+                dropdown_view_profile: "प्रोफ़ाइल देखें", dropdown_logout: "लॉगआउट",
+                greeting_morning: "सुप्रभात", greeting_subtitle: "आज आप कौन सी कहानी पढ़ेंगे?",
+                hero_heading: "ज्ञान की दुनिया<br>में उतरें", hero_sub: "पढ़ें। सीखें। बढ़ें।", explore_now: "एक्सप्लोर करें",
+                library_hero_heading: "आपका डिजिटल<br>रीडिंग रूम", library_hero_sub: "अपने ज्ञान का विस्तार करें",
+                story_hero_heading: "रोमांचक कहानियों<br>का अनुभव करें", story_hero_sub: "कॉमिक्स, मंगा और किस्से", 
+                all_books_heading: "सभी किताबें", section_stories: "कहानियां", section_comics: "कॉमिक्स",
+                recently_added: "हाल ही में जोड़ी गई किताबें", view_all: "सभी देखें",
+                search_heading: "डेटाबेस खोजें",
+                search_desc: "नेटवर्क पर उपलब्ध किताबें, जर्नल, मॉड्यूल और संसाधन खोजने के लिए यहां खोज उपकरणों का उपयोग करें।",
+                search_placeholder: "कीवर्ड दर्ज करें...", search_btn: "खोजें",
+                library_heading: "मेरा लाइब्रेरी संग्रह",
+                library_desc: "अपनी किताबों और पठन सामग्री के पूरे संग्रह को ब्राउज़ करें।",
+                library_search_placeholder: "किताबें खोजें...",
+                story_search_placeholder: "कहानियां या कॉमिक्स खोजें...",
+                master_heading: "मास्टर फाइल अपलोड करें", master_desc: "रिपॉजिटरी डेटाबेस भरने के लिए फ़ाइलें अपलोड करें।",
+                master_empty_title: "अभी तक कोई फ़ाइल अपलोड नहीं हुई", master_empty_desc: "मास्टर रिपॉजिटरी में फिलहाल कोई फ़ाइल उपलब्ध नहीं है।",
+                qp_heading: "प्रश्न पत्र अपलोड करें", qp_desc: "पिछले सेमेस्टर के परीक्षा पत्र और दस्तावेज़ अपलोड करें।",
+                qp_empty_title: "कोई प्रश्न पत्र अपलोड नहीं हुआ", qp_empty_desc: "फिलहाल कोई पिछला परीक्षा पत्र उपलब्ध नहीं है।",
+                qb_heading: "प्रश्न बैंक अपलोड करें", qb_desc: "प्रश्न बैंक, क्विज़ और मानकीकृत टेस्ट पूल अपलोड करें।",
+                qb_empty_title: "कोई प्रश्न बैंक अपलोड नहीं हुआ", qb_empty_desc: "फिलहाल कोई इंटरैक्टिव प्रश्न सेट उपलब्ध नहीं है।",
+                th_filename: "फ़ाइल का नाम", th_type: "प्रकार", th_size: "आकार", th_date: "अपलोड तारीख", th_actions: "कार्रवाई",
+                settings_heading: "सेटिंग्स", settings_desc: "यहां अपनी एप्लिकेशन प्राथमिकताएं, सूचनाएं और गोपनीयता सेटिंग्स प्रबंधित करें।",
+                edit_profile_btn: "प्रोफ़ाइल संपादित करें",
+                modal_title: "प्रोफ़ाइल संपादित करें", modal_photo_label: "प्रोफ़ाइल फोटो",
+                modal_change_photo: "फोटो बदलें", modal_remove_photo: "फोटो हटाएं",
+                modal_username_label: "यूज़र नेम", modal_username_hint: "यूज़र नेम बदलें",
+                modal_language_label: "भाषा",
+                modal_cancel: "रद्द करें", modal_save: "बदलाव सहेजें", modal_saving: "सहेजा जा रहा है...",
+                profile_page_title: "यूज़र प्रोफ़ाइल", profile_page_subtitle: "अपनी प्रोफ़ाइल विवरण देखें",
+                viewing_your: "आप देख रहे हैं", dashboard_word: "डैशबोर्ड",
+                logout_confirm: "क्या आप वाकई लॉगआउट करना चाहते हैं?", logout_success: "सफलतापूर्वक लॉगआउट हो गया।",
+                photo_saved: "प्रोफ़ाइल डेटाबेस में सफलतापूर्वक सहेजी गई!", photo_save_failed: "प्रोफ़ाइल डेटाबेस में सहेजने में विफल।",
+                email_copied: "ईमेल क्लिपबोर्ड में कॉपी हो गया!"
+            },
+            kn: {
+                nav_home: "ಮುಖಪುಟ", nav_search: "ಹುಡುಕಿ", nav_library: "ಗ್ರಂಥಾಲಯ",
+                nav_story_comics: "ಕಥೆ ಮತ್ತು ಕಾಮಿಕ್ಸ್", 
+                nav_master: "ಮಾಸ್ಟರ್ ಫೈಲ್", nav_qp: "ಪ್ರಶ್ನೆ ಪತ್ರಿಕೆ", nav_qb: "ಪ್ರಶ್ನೆ ಬ್ಯಾಂಕ್", nav_settings: "ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
+                dropdown_view_profile: "ಪ್ರೊಫೈಲ್ ವೀಕ್ಷಿಸಿ", dropdown_logout: "ಲಾಗ್ ಔಟ್",
+                greeting_morning: "ಶುಭೋದಯ", greeting_subtitle: "ಇಂದು ನೀವು ಯಾವ ಕಥೆಯನ್ನು ಅನ್ವೇಷಿಸುತ್ತೀರಿ?",
+                hero_heading: "ಜ್ಞಾನದ ಲೋಕಕ್ಕೆ<br>ಧುಮುಕಿ", hero_sub: "ಓದಿ. ಕಲಿಯಿರಿ. ಬೆಳೆಯಿರಿ.", explore_now: "ಅನ್ವೇಷಿಸಿ",
+                library_hero_heading: "ನಿಮ್ಮ ಡಿಜಿಟಲ್<br>ಓದುವ ಕೋಣೆ", library_hero_sub: "ನಿಮ್ಮ ಜ್ಞಾನವನ್ನು ವಿಸ್ತರಿಸಿ",
+                story_hero_heading: "ಮಹಾಕಾವ್ಯ ಸಾಹಸಗಳು<br>ನಿಮಗಾಗಿ ಕಾಯುತ್ತಿವೆ", story_hero_sub: "ಕಾಮಿಕ್ಸ್, ಮಂಗಾ ಮತ್ತು ಕಥೆಗಳು",
+                all_books_heading: "ಎಲ್ಲಾ ಪುಸ್ತಕಗಳು", section_stories: "ಕಥೆಗಳು", section_comics: "ಕಾಮಿಕ್ಸ್",
+                recently_added: "ಇತ್ತೀಚೆಗೆ ಸೇರಿಸಿದ ಪುಸ್ತಕಗಳು", view_all: "ಎಲ್ಲಾ ವೀಕ್ಷಿಸಿ",
+                search_heading: "ಡೇಟಾಬೇಸ್ ಹುಡುಕಿ",
+                search_desc: "ನೆಟ್‌ವರ್ಕ್‌ನಲ್ಲಿ ಲಭ್ಯವಿರುವ ನಿರ್ದಿಷ್ಟ ಪುಸ್ತಕಗಳು, ಜರ್ನಲ್‌ಗಳು, ಮಾಡ್ಯೂಲ್‌ಗಳು ಮತ್ತು ಸಂಪನ್ಮೂಲಗಳನ್ನು ಹುಡುಕಲು ಇಲ್ಲಿನ ಹುಡುಕಾಟ ಸಾಧನಗಳನ್ನು ಬಳಸಿ.",
+                search_placeholder: "ಕೀವರ್ಡ್‌ಗಳನ್ನು ನಮೂದಿಸಿ...", search_btn: "ಹುಡುಕಿ",
+                library_heading: "ನನ್ನ ಗ್ರಂಥಾಲಯ ಸಂಗ್ರಹ",
+                library_desc: "ನಿಮ್ಮ ಸಂಪೂರ್ಣ ಪುಸ್ತಕಗಳ ಮತ್ತು ಓದುವ ಸಾಮಗ್ರಿಗಳ ಸಂಗ್ರಹವನ್ನು ಬ್ರೌಸ್ ಮಾಡಿ.",
+                library_search_placeholder: "ಪುಸ್ತಕಗಳನ್ನು ಹುಡುಕಿ...",
+                story_search_placeholder: "ಕಥೆಗಳು ಅಥವಾ ಕಾಮಿಕ್ಸ್ ಹುಡುಕಿ...",
+                master_heading: "ಮಾಸ್ಟರ್ ಫೈಲ್ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ", master_desc: "ರೆಪಾಸಿಟರಿ ಡೇಟಾಬೇಸ್ ತುಂಬಲು ಫೈಲ್‌ಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.",
+                master_empty_title: "ಇನ್ನೂ ಯಾವುದೇ ಫೈಲ್ ಅಪ್‌ಲೋಡ್ ಆಗಿಲ್ಲ", master_empty_desc: "ಮಾಸ್ಟರ್ ರೆಪಾಸಿಟರಿಯಲ್ಲಿ ಪ್ರಸ್ತುತ ಯಾವುದೇ ಫೈಲ್‌ಗಳು ಲಭ್ಯವಿಲ್ಲ.",
+                qp_heading: "ಪ್ರಶ್ನೆ ಪತ್ರಿಕೆ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ", qp_desc: "ಹಿಂದಿನ ಸೆಮಿಸ್ಟರ್ ಪರೀಕ್ಷಾ ಪತ್ರಿಕೆಗಳು ಮತ್ತು ದಾಖಲೆಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.",
+                qp_empty_title: "ಯಾವುದೇ ಪ್ರಶ್ನೆ ಪತ್ರಿಕೆ ಅಪ್‌ಲೋಡ್ ಆಗಿಲ್ಲ", qp_empty_desc: "ಪ್ರಸ್ತುತ ಯಾವುದೇ ಹಿಂದಿನ ಪರೀಕ್ಷಾ ಪತ್ರಿಕೆಗಳು ಲಭ್ಯವಿಲ್ಲ.",
+                qb_heading: "ಪ್ರಶ್ನೆ ಬ್ಯಾಂಕ್ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ", qb_desc: "ಪ್ರಶ್ನೆ ಬ್ಯಾಂಕ್‌ಗಳು, ಕ್ವಿಜ್‌ಗಳು ಮತ್ತು ಗುಣಮಟ್ಟದ ಪರೀಕ್ಷಾ ಪೂಲ್‌ಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.",
+                qb_empty_title: "ಯಾವುದೇ ಪ್ರಶ್ನೆ ಬ್ಯಾಂಕ್ ಅಪ್‌ಲೋಡ್ ಆಗಿಲ್ಲ", qb_empty_desc: "ಪ್ರಸ್ತುತ ಯಾವುದೇ ಇಂಟರಾಕ್ಟಿವ್ ಪ್ರಶ್ನೆ ಸೆಟ್‌ಗಳು ಲಭ್ಯವಿಲ್ಲ.",
+                th_filename: "ಫೈಲ್ ಹೆಸರು", th_type: "ಪ್ರಕಾರ", th_size: "ಗಾತ್ರ", th_date: "ಅಪ್‌ಲೋಡ್ ದಿನಾಂಕ", th_actions: "ಕ್ರಿಯೆಗಳು",
+                settings_heading: "ಸೆಟ್ಟಿಂಗ್‌ಗಳು", settings_desc: "ಇಲ್ಲಿ ನಿಮ್ಮ ಅಪ್ಲಿಕೇಶನ್ ಆದ್ಯತೆಗಳು, ಅಧಿಸೂಚನೆಗಳು ಮತ್ತು ಗೌಪ್ಯತೆ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ನಿರ್ವಹಿಸಿ.",
+                edit_profile_btn: "ಪ್ರೊಫೈಲ್ ಎಡಿಟ್ ಮಾಡಿ",
+                modal_title: "ಪ್ರೊಫೈಲ್ ಎಡಿಟ್ ಮಾಡಿ", modal_photo_label: "ಪ್ರೊಫೈಲ್ ಫೋಟೋ",
+                modal_change_photo: "ಫೋಟೋ ಬದಲಾಯಿಸಿ", modal_remove_photo: "ಫೋಟೋ ತೆಗೆದುಹಾಕಿ",
+                modal_username_label: "ಬಳಕೆದಾರ ಹೆಸರು", modal_username_hint: "ಬಳಕೆದಾರ ಹೆಸರನ್ನು ಬದಲಾಯಿಸಿ",
+                modal_language_label: "ಭಾಷೆ",
+                modal_cancel: "ರದ್ದುಮಾಡಿ", modal_save: "ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಿ", modal_saving: "ಉಳಿಸಲಾಗುತ್ತಿದೆ...",
+                profile_page_title: "ಬಳಕೆದಾರ ಪ್ರೊಫೈಲ್", profile_page_subtitle: "ನಿಮ್ಮ ಪ್ರೊಫೈಲ್ ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಿ",
+                viewing_your: "ನೀವು ವೀಕ್ಷಿಸುತ್ತಿದ್ದೀರಿ", dashboard_word: "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+                logout_confirm: "ನೀವು ಖಚಿತವಾಗಿ ಲಾಗ್ ಔಟ್ ಮಾಡಲು ಬಯಸುವಿರಾ?", logout_success: "ಯಶಸ್ವಿಯಾಗಿ ಲಾಗ್ ಔಟ್ ಆಗಿದೆ.",
+                photo_saved: "ಪ್ರೊಫೈಲ್ ಡೇಟಾಬೇಸ್‌ಗೆ ಯಶಸ್ವಿಯಾಗಿ ಉಳಿಸಲಾಗಿದೆ!", photo_save_failed: "ಪ್ರೊಫೈಲ್ ಅನ್ನು ಡೇಟಾಬೇಸ್‌ಗೆ ಉಳಿಸಲು ವಿಫಲವಾಗಿದೆ.",
+                email_copied: "ಇಮೇಲ್ ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಲಾಗಿದೆ!"
+            }
+        };
+
+        window.currentLanguage = 'en';
+        window.currentProfileData = { language: 'en' };
+
+        function t(key) {
+            const lang = window.currentLanguage || 'en';
+            return (translations[lang] && translations[lang][key] !== undefined) ? translations[lang][key] : translations.en[key];
+        }
+
+        function getCurrentViewId() {
+            const activeView = document.querySelector('.view-section.active-view');
+            return activeView ? activeView.id : 'home-view';
+        }
+
+        window.updateHeaderForView = function(viewId) {
+            const pageTitle = document.getElementById('page-title');
+            const pageSubtitle = document.getElementById('page-subtitle');
+            if (!pageTitle || !pageSubtitle) return;
+
+            if (viewId === 'home-view') {
+                const existingName = document.getElementById('header-name');
+                const nameText = existingName ? existingName.innerText : 'Guru Gokul';
+                pageTitle.innerHTML = `<span style="color:var(--primary-blue)">${t('greeting_morning')}</span>, <span id="header-name">${nameText}</span> 👋`;
+                pageSubtitle.innerText = t('greeting_subtitle');
+            } else if (viewId === 'profile-view') {
+                pageTitle.innerHTML = `<span style="color:var(--primary-blue)">${t('profile_page_title')}</span>`;
+                pageSubtitle.innerText = t('profile_page_subtitle');
+            } else {
+                const navKeyMap = {
+                    'search-view': 'nav_search', 
+                    'library-view': 'nav_library',
+                    'story-comics-view': 'nav_story_comics',
+                    'master-file-view': 'nav_master', 
+                    'question-paper-view': 'nav_qp',
+                    'question-bank-view': 'nav_qb'
+                };
+                const key = navKeyMap[viewId];
+                const label = key ? t(key) : '';
+                pageTitle.innerHTML = `<span style="color:var(--primary-blue)">${label}</span>`;
+                pageSubtitle.innerText = `${t('viewing_your')} ${label.toLowerCase()} ${t('dashboard_word')}`;
+            }
+        }
+
+        window.applyLanguage = function(lang) {
+            if (!translations[lang]) lang = 'en';
+            window.currentLanguage = lang;
+
+            document.querySelectorAll('[data-i18n]').forEach((el) => {
+                const key = el.getAttribute('data-i18n');
+                const val = t(key);
+                if (val !== undefined) el.innerHTML = val;
+            });
+
+            document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                const val = t(key);
+                if (val !== undefined) el.placeholder = val;
+            });
+
+            window.updateHeaderForView(getCurrentViewId());
+
+            const langSelect = document.getElementById('editLanguageInput');
+            if (langSelect) langSelect.value = lang;
+        }
+
+        window.toggleSidebar = function() {
+            const sidebar = document.getElementById('app-sidebar');
+            if (window.innerWidth <= 768) {
+                sidebar.classList.toggle('show-mobile');
+            } else {
+                sidebar.classList.toggle('hidden');
+            }
+        }
+
+        window.filterLibraryBooks = function() {
+            let input = document.getElementById('library-search-input').value.toLowerCase();
+            let container = document.getElementById('library-grid-container');
+            if (!container) return;
+            
+            let cards = container.getElementsByClassName('book-card');
+            for (let i = 0; i < cards.length; i++) {
+                let title = cards[i].querySelector('h5').innerText.toLowerCase();
+                if (title.indexOf(input) > -1) {
+                    cards[i].style.display = "";
+                } else {
+                    cards[i].style.display = "none";
+                }
+            }
+        }
+
+        window.filterStoryComics = function() {
+            let input = document.getElementById('story-comics-search-input').value.toLowerCase();
+            
+            let storyContainer = document.getElementById('stories-grid-container');
+            if (storyContainer) {
+                let storyCards = storyContainer.getElementsByClassName('book-card');
+                for (let i = 0; i < storyCards.length; i++) {
+                    let title = storyCards[i].querySelector('h5').innerText.toLowerCase();
+                    storyCards[i].style.display = (title.indexOf(input) > -1) ? "" : "none";
+                }
+            }
+
+            let comicContainer = document.getElementById('comics-grid-container');
+            if (comicContainer) {
+                let comicCards = comicContainer.getElementsByClassName('book-card');
+                for (let i = 0; i < comicCards.length; i++) {
+                    let title = comicCards[i].querySelector('h5').innerText.toLowerCase();
+                    comicCards[i].style.display = (title.indexOf(input) > -1) ? "" : "none";
+                }
+            }
+        }
+
+        window.openEditModal = function() {
+            document.getElementById('editLanguageInput').value = window.currentProfileData.language || window.currentLanguage || 'en';
+            window.removePhotoRequested = false;
+            document.getElementById('editProfileModal').style.display = 'flex';
+        }
+
+        window.removePhoto = function() {
+            window.removePhotoRequested = true;
+            const nameEl = document.querySelector('.profile-name-large');
+            const initial = nameEl && nameEl.innerText ? nameEl.innerText.charAt(0).toUpperCase() : 'U';
+            const preview = document.getElementById('modalPhotoPreview');
+            preview.innerHTML = initial;
+            preview.style.backgroundColor = '#a855f7';
+            document.getElementById('editPhotoInput').value = '';
+        }
+
+        window.copyEmail = function() {
+            const email = document.getElementById('profile-email-text').innerText;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(email).then(() => {
+                    alert(t('email_copied'));
+                }).catch(() => {
+                    alert('Could not copy email. Please copy it manually: ' + email);
+                });
+            } else {
+                alert('Could not copy email. Please copy it manually: ' + email);
+            }
+        }
+        
+        window.closeEditModal = function() {
+            document.getElementById('editProfileModal').style.display = 'none';
+        }
+
+        window.previewImage = function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                window.removePhotoRequested = false;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const previewCircle = document.getElementById('modalPhotoPreview');
+                    previewCircle.innerHTML = `<img src="${e.target.result}" style="width:100%; height:100%; object-fit:cover;">`;
+                    previewCircle.style.backgroundColor = 'transparent';
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        window.formatBytes = function(bytes, decimals = 1) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const dm = decimals < 0 ? 0 : decimals;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+        }
+
+        window.viewFile = function(fileName) {
+            alert(`Opening preview window for: ${fileName}`);
+        }
+
+        window.switchView = function(clickedElement, targetViewId) {
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => link.classList.remove('active'));
+            
+            if (clickedElement) {
+                clickedElement.classList.add('active');
+            }
+            
+            const views = document.querySelectorAll('.view-section');
+            views.forEach(view => view.classList.remove('active-view'));
+            
+            const targetView = document.getElementById(targetViewId);
+            if(targetView) {
+                targetView.classList.add('active-view');
+            }
+
+            window.updateHeaderForView(targetViewId);
+            
+            if (window.innerWidth <= 768) {
+                document.getElementById('app-sidebar').classList.remove('show-mobile');
+            }
+        }
+        
+        window.toggleProfileDropdown = function() {
+            document.getElementById('profileDropdown').classList.toggle('show');
+        }
+
+        window.onclick = function(event) {
+            if (!event.target.closest('.profile-container')) {
+                const dropdown = document.getElementById('profileDropdown');
+                if (dropdown && dropdown.classList.contains('show')) {
+                    dropdown.classList.remove('show');
+                }
+            }
+            if (event.target.id === 'editProfileModal') {
+                window.closeEditModal();
+            }
+        }
+
+        window.openProfileView = function() {
+            document.getElementById('profileDropdown').classList.remove('show');
+            window.switchView(null, 'profile-view');
+        }
+
+        window.handleLogout = function() {
+            if(confirm(t('logout_confirm'))) {
+                alert(t('logout_success'));
+            }
+        }
+    </script>
+
+    <!-- FIREBASE FIRESTORE INTEGRATION SCRIPT -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, onSnapshot, doc, setDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAsJsQwbl2ltcM5wDM-ZwrL6AgVIXn6utU",
+            authDomain: "lib-proj-f525c.firebaseapp.com",
+            projectId: "lib-proj-f525c",
+            storageBucket: "lib-proj-f525c.firebasestorage.app",
+            messagingSenderId: "246053326180",
+            appId: "1:246053326180:web:c75d46443f2cedb8ee3e71"
+        };
+        
+        let app, db;
+        try {
+            app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            console.log("Firebase initialized successfully.");
+        } catch(e) {
+            console.error("Firebase Initialization Error:", e);
+        }
+
+        if (db) {
+            const userProfileRef = doc(db, 'users', 'guru_gokul_profile');
+            onSnapshot(userProfileRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    
+                    if (data.name) {
+                        document.querySelector('.profile-name-large').innerText = data.name;
+                        document.getElementById('editNameInput').value = data.name;
+                        const headerName = document.getElementById('header-name');
+                        if(headerName) headerName.innerText = data.name;
+                    }
+                    
+                    window.currentProfileData.language = data.language || 'en';
+                    if (window.applyLanguage) window.applyLanguage(window.currentProfileData.language);
+
+                    const avatar = document.querySelector('.profile-avatar-large');
+                    const modalPreview = document.getElementById('modalPhotoPreview');
+                    const navAvatar = document.getElementById('nav-profile-img');
+                    const initial = (data.name || 'U').charAt(0).toUpperCase();
+
+                    if (data.profilePhoto) {
+                        const imgHTML = `<img src="${data.profilePhoto}" style="width:100%; height:100%; object-fit:cover;">`;
+                        avatar.innerHTML = imgHTML;
+                        avatar.style.backgroundColor = 'transparent';
+                        modalPreview.innerHTML = imgHTML;
+                        modalPreview.style.backgroundColor = 'transparent';
+                        if (navAvatar) navAvatar.src = data.profilePhoto;
+                    } else {
+                        avatar.innerHTML = initial;
+                        avatar.style.backgroundColor = '#a855f7';
+                        modalPreview.innerHTML = initial;
+                        modalPreview.style.backgroundColor = '#a855f7';
+                        if (navAvatar) navAvatar.src = 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=100';
+                    }
+                }
+            });
+
+            const editForm = document.getElementById('editProfileForm');
+            editForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btnSave = document.getElementById('btnSaveProfile');
+                btnSave.innerText = t('modal_saving');
+                btnSave.disabled = true;
+
+                const newName = document.getElementById('editNameInput').value;
+                const newLanguage = document.getElementById('editLanguageInput').value;
+                const photoInput = document.getElementById('editPhotoInput');
+                
+                const saveToFirestore = async (base64Img) => {
+                    const updateData = { 
+                        name: newName, 
+                        language: newLanguage
+                    };
+                    if (base64Img) updateData.profilePhoto = base64Img;
+                    else if (window.removePhotoRequested) updateData.profilePhoto = deleteField();
+
+                    try {
+                        await setDoc(userProfileRef, updateData, { merge: true });
+                        window.removePhotoRequested = false;
+                        window.applyLanguage(newLanguage);
+                        alert(t('photo_saved'));
+                        window.closeEditModal();
+                    } catch (error) {
+                        console.error("Error saving profile:", error);
+                        alert(t('photo_save_failed'));
+                    } finally {
+                        btnSave.innerText = t('modal_save');
+                        btnSave.disabled = false;
+                    }
+                };
+
+                if (photoInput.files && photoInput.files.length > 0) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => saveToFirestore(event.target.result);
+                    reader.readAsDataURL(photoInput.files[0]);
+                } else {
+                    saveToFirestore(null);
+                }
+            });
+
+            onSnapshot(collection(db, "books"), (snapshot) => {
+                const libraryGrid = document.getElementById('library-grid-container');
+                const homeGrid = document.getElementById('home-recent-books');
+                let htmlContent = '';
+
+                if (snapshot.empty) {
+                    const emptyHtml = `<div style="width:100%; text-align:center; padding: 20px; color:var(--text-gray);">No books found.</div>`;
+                    libraryGrid.innerHTML = emptyHtml;
+                    homeGrid.innerHTML = emptyHtml;
+                    return;
+                }
+                snapshot.forEach((doc) => {
+                    const book = doc.data();
+                    const imgSrc = book.coverImageBase64 ? book.coverImageBase64 : 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&q=80&w=200';
+                    htmlContent += `
+                        <div class="book-card" style="min-width: unset;">
+                            <img src="${imgSrc}" alt="${book.title}">
+                            <div class="book-card-info">
+                                <h5>${book.title || 'Unknown Title'}</h5>
+                                <p>${book.author || 'Unknown Author'}</p>
+                                <button class="btn-read-now" onclick="alert('Opening ${book.title}...')">Read Now</button>
+                            </div>
+                        </div>`;
+                });
+                libraryGrid.innerHTML = htmlContent;
+                homeGrid.innerHTML = htmlContent;
+                
+                if (window.filterLibraryBooks) window.filterLibraryBooks();
+            });
+
+            onSnapshot(collection(db, "story_comics"), (snapshot) => {
+                const storiesGrid = document.getElementById('stories-grid-container');
+                const comicsGrid = document.getElementById('comics-grid-container');
+                let storiesHtml = '';
+                let comicsHtml = '';
+
+                if (snapshot.empty) {
+                    storiesGrid.innerHTML = `<div style="width:100%; text-align:center; padding: 20px; color:var(--text-gray);">No stories found.</div>`;
+                    comicsGrid.innerHTML = `<div style="width:100%; text-align:center; padding: 20px; color:var(--text-gray);">No comics found.</div>`;
+                    return;
+                }
+
+                snapshot.forEach((doc) => {
+                    const book = doc.data();
+                    const imgSrc = book.coverImageBase64 ? book.coverImageBase64 : 'https://images.unsplash.com/photo-1612969308146-066d55f37ccb?auto=format&fit=crop&q=80&w=200';
+                    const cardHtml = `
+                        <div class="book-card" style="min-width: unset;">
+                            <img src="${imgSrc}" alt="${book.title}">
+                            <div class="book-card-info">
+                                <h5>${book.title || 'Unknown Title'}</h5>
+                                <p>${book.author || 'Unknown Author'}</p>
+                                <button class="btn-read-now" onclick="alert('Opening ${book.title}...')">Read Now</button>
+                            </div>
+                        </div>`;
+                    
+                    const type = (book.type || book.category || 'story').toLowerCase();
+                    if (type === 'comic' || type === 'comics') {
+                        comicsHtml += cardHtml;
+                    } else {
+                        storiesHtml += cardHtml;
+                    }
+                });
+
+                storiesGrid.innerHTML = storiesHtml || `<div style="width:100%; text-align:center; padding: 20px; color:var(--text-gray);">No stories found.</div>`;
+                comicsGrid.innerHTML = comicsHtml || `<div style="width:100%; text-align:center; padding: 20px; color:var(--text-gray);">No comics found.</div>`;
+                
+                if (window.filterStoryComics) window.filterStoryComics();
+            });
+
+            function loadTableData(collectionName, tableBodyId, tableContainerId, emptyStateId) {
+                onSnapshot(collection(db, collectionName), (snapshot) => {
+                    const tbody = document.getElementById(tableBodyId);
+                    const tableContainer = document.getElementById(tableContainerId);
+                    const emptyState = document.getElementById(emptyStateId);
+
+                    if (snapshot.empty) {
+                        tbody.innerHTML = '';
+                        tableContainer.style.display = 'none';
+                        emptyState.style.display = 'flex';
+                        return;
+                    }
+
+                    tableContainer.style.display = 'block';
+                    emptyState.style.display = 'none';
+                    let htmlContent = '';
+
+                    snapshot.forEach((doc) => {
+                        const file = doc.data();
+                        let icon = 'fa-file';
+                        const fileType = (file.type || '').toLowerCase();
+                        if (fileType.includes('excel') || fileType.includes('csv')) icon = 'fa-file-excel';
+                        else if (fileType.includes('pdf')) icon = 'fa-file-pdf';
+                        else if (fileType.includes('word') || fileType.includes('doc')) icon = 'fa-file-word';
+                        else if (fileType.includes('image')) icon = 'fa-file-image';
+
+                        htmlContent += `
+                            <tr>
+                                <td>
+                                    <div class="file-name-cell">
+                                        <i class="fa-solid ${icon}"></i>
+                                        <span>${file.fileName || 'Untitled File'}</span>
+                                    </div>
+                                </td>
+                                <td class="file-type">${file.type || 'Unknown'}</td>
+                                <td class="file-size">${window.formatBytes(file.sizeBytes || 0)}</td>
+                                <td class="file-date">${file.uploadDate || new Date().toLocaleDateString()}</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn-action btn-view" onclick="window.viewFile('${file.fileName}')"><i class="fa-solid fa-eye"></i> View</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                    tbody.innerHTML = htmlContent;
+                });
+            }
+
+            loadTableData("master_files", "master-table-body", "master-table-view", "master-empty-state");
+            loadTableData("question_papers", "qp-table-body", "qp-table-view", "qp-empty-state");
+            loadTableData("question_banks", "qb-table-body", "qb-table-view", "qb-empty-state");
+        }
+    </script>
+</body>
+</html>
