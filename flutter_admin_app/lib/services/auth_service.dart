@@ -6,13 +6,38 @@ import 'package:intl/intl.dart';
 import '../models/admin_user.dart';
 
 class AuthService {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  static const Set<String> _primaryAdminEmails = {
+    'gurugokul227@gmail.com',
+  };
+
+  final FirebaseAuth _auth;
+  final FirebaseFirestore _firestore;
+  final bool _isWeb;
   GoogleSignIn? _googleSignIn;
+
+  AuthService({
+    FirebaseAuth? auth,
+    FirebaseFirestore? firestore,
+    GoogleSignIn? googleSignIn,
+    bool? isWeb,
+  })  : _auth = auth ?? FirebaseAuth.instance,
+        _firestore = firestore ?? FirebaseFirestore.instance,
+        _isWeb = isWeb ?? kIsWeb {
+    if (googleSignIn != null) {
+      _googleSignIn = googleSignIn;
+    }
+  }
+
   GoogleSignIn get _mobileGoogleSignIn => _googleSignIn ??= GoogleSignIn();
 
   Stream<User?> get authStateChanges => _auth.authStateChanges();
   User? get currentUser => _auth.currentUser;
+
+  static String normalizeEmail(String? email) =>
+      (email ?? '').toLowerCase().trim();
+
+  static bool isPrimaryAdminEmail(String? email) =>
+      _primaryAdminEmails.contains(normalizeEmail(email));
 
   String _formatCurrentDate() {
     final now = DateTime.now();
@@ -30,7 +55,7 @@ class AuthService {
     }
 
     // 2. On Flutter Web, use Firebase Auth Google popup (works natively with Firebase authDomain)
-    if (kIsWeb) {
+    if (_isWeb) {
       try {
         final googleProvider = GoogleAuthProvider();
         googleProvider.setCustomParameters({'prompt': 'select_account'});
@@ -40,21 +65,15 @@ class AuthService {
           return null;
         }
 
-        final email = (fbUser.email ?? '').toLowerCase().trim();
-        final adminUser = await _verifyAndLoadAdmin(fbUser.uid, email, nowFormatted, 'google_web');
-        if (adminUser != null) {
-          return adminUser;
-        }
-
-        final byEmail = await authenticateAdminByEmail(email, method: 'google_web');
-        if (byEmail != null) {
-          return byEmail;
-        }
-
-        await _auth.signOut();
-        throw FirebaseAuthException(
-          code: 'permission-denied',
-          message: 'Access Denied: Google account ($email) is not an authorized Administrator of NTTF BookSphere.',
+        return await _authorizeAndSyncUser(
+          uid: fbUser.uid,
+          email: fbUser.email ?? '',
+          displayName: fbUser.displayName,
+          photoURL: fbUser.photoURL,
+          phoneNumber: fbUser.phoneNumber,
+          nowFormatted: nowFormatted,
+          method: 'google_web',
+          signOutOnDeny: true,
         );
       } on FirebaseAuthException catch (e) {
         if (e.code == 'popup-closed-by-user' || e.code == 'cancelled-popup-request') {
@@ -71,21 +90,18 @@ class AuthService {
         return null; // User canceled the Google account prompt
       }
 
-      final email = googleUser.email.toLowerCase().trim();
-      final adminUser = await _verifyAndLoadAdmin(googleUser.id, email, nowFormatted, 'google');
-      if (adminUser != null) {
-        return adminUser;
-      }
-
-      final byEmail = await authenticateAdminByEmail(email, method: 'google');
-      if (byEmail != null) {
-        return byEmail;
-      }
-
-      throw FirebaseAuthException(
-        code: 'permission-denied',
-        message: 'Access Denied: Google account ($email) is not an authorized Administrator of NTTF BookSphere.',
+      return await _authorizeAndSyncUser(
+        uid: googleUser.id,
+        email: googleUser.email,
+        displayName: googleUser.displayName,
+        photoURL: googleUser.photoUrl,
+        phoneNumber: null,
+        nowFormatted: nowFormatted,
+        method: 'google',
+        signOutOnDeny: false,
       );
+    } on FirebaseAuthException {
+      rethrow;
     } catch (e) {
       if (kDebugMode) {
         print('[AuthService] Native Google Sign-In encounter: $e');
@@ -99,17 +115,14 @@ class AuthService {
           // Look for Guru Gokul Reddy R (gurugokul227@gmail.com) as primary admin
           QueryDocumentSnapshot<Map<String, dynamic>> targetDoc = adminCollection.docs.first;
           for (final doc in adminCollection.docs) {
-            final docEmail = (doc.data()['email'] ?? '').toString().toLowerCase().trim();
-            if (docEmail == 'gurugokul227@gmail.com') {
+            final docEmail = normalizeEmail(doc.data()['email']?.toString());
+            if (isPrimaryAdminEmail(docEmail)) {
               targetDoc = doc;
               break;
             }
           }
 
-          await targetDoc.reference.update({
-            'lastLogin': nowFormatted,
-            'loginMethod': 'google_admin_synced',
-          });
+          await _recordLoginBestEffort(targetDoc.reference, nowFormatted, 'google_admin_synced');
 
           return AdminUser.fromFirestore(targetDoc.data(), targetDoc.id);
         }
@@ -123,53 +136,277 @@ class AuthService {
     }
   }
 
-  /// Authenticate admin by verified email directly against Firestore 'Admin' (or 'Sub Admin') collection
-  Future<AdminUser?> authenticateAdminByEmail(String email, {String method = 'google_admin_synced'}) async {
-    final nowFormatted = _formatCurrentDate();
-    final cleanEmail = email.toLowerCase().trim();
+  /// Verify an authenticated Google user against Firestore `Admin` / `Sub Admin`,
+  /// provisioning the primary administrator profile if missing.
+  Future<AdminUser> _authorizeAndSyncUser({
+    required String uid,
+    required String email,
+    String? displayName,
+    String? photoURL,
+    String? phoneNumber,
+    required String nowFormatted,
+    required String method,
+    required bool signOutOnDeny,
+  }) async {
+    final cleanEmail = normalizeEmail(email);
+    FirebaseException? firestoreError;
 
+    // 1. Direct UID lookup in `Admin`
     try {
-      final query = await _firestore.collection('Admin').get();
-      for (final doc in query.docs) {
-        final docEmail = (doc.data()['email'] ?? '').toString().toLowerCase().trim();
-        if (docEmail == cleanEmail) {
-          await doc.reference.update({
-            'lastLogin': nowFormatted,
-            'loginMethod': method,
-          });
-          return AdminUser.fromFirestore(doc.data(), doc.id);
-        }
+      final adminDocRef = _firestore.collection('Admin').doc(uid);
+      final adminSnap = await adminDocRef.get();
+      if (adminSnap.exists && adminSnap.data() != null) {
+        await _recordLoginBestEffort(adminDocRef, nowFormatted, method);
+        return AdminUser.fromFirestore(adminSnap.data()!, uid);
       }
-
-      final subQuery = await _firestore.collection('Sub Admin').get();
-      for (final doc in subQuery.docs) {
-        final docEmail = (doc.data()['email'] ?? '').toString().toLowerCase().trim();
-        if (docEmail == cleanEmail) {
-          await doc.reference.update({
-            'lastLogin': nowFormatted,
-            'loginMethod': method,
-          });
-          final data = doc.data();
-          return AdminUser(
-            uid: doc.id,
-            displayName: data['name'] ?? data['username'] ?? 'Sub Admin',
-            email: data['email'] ?? '',
-            role: 'Sub Admin',
-            branch: data['branch'] ?? 'BTC',
-            photoURL: data['photoURL'] ?? '',
-            phone: data['phone'] ?? '',
-            lastLogin: nowFormatted,
-            memberSince: data['createdAt'] ?? '2024',
-            loginMethod: method,
-          );
-        }
+    } on FirebaseException catch (e) {
+      firestoreError ??= e;
+      if (kDebugMode) {
+        print('[AuthService] Admin doc lookup error: $e');
       }
     } catch (e) {
       if (kDebugMode) {
-        print('[AuthService] authenticateAdminByEmail error: $e');
+        print('[AuthService] Admin doc lookup error: $e');
       }
     }
-    return null;
+
+    // 2. Email lookup across `Admin` and `Sub Admin`
+    final lookup = await _lookupAdminByEmail(
+      cleanEmail,
+      nowFormatted: nowFormatted,
+      method: method,
+      recordLogin: true,
+    );
+    if (lookup.admin != null) {
+      return lookup.admin!;
+    }
+    firestoreError ??= lookup.error;
+
+    // 3. Primary administrator bootstrap if not yet in Firestore `Admin`
+    if (isPrimaryAdminEmail(cleanEmail)) {
+      try {
+        return await _provisionPrimaryAdmin(
+          uid: uid,
+          email: cleanEmail,
+          displayName: displayName,
+          photoURL: photoURL,
+          phoneNumber: phoneNumber,
+          nowFormatted: nowFormatted,
+          method: method,
+        );
+      } on FirebaseException catch (e) {
+        if (signOutOnDeny) {
+          await _safeSignOutAuthOnly();
+        }
+        throw FirebaseAuthException(
+          code: e.code,
+          message:
+              'Firestore permission denied for $cleanEmail (${e.code}). Check Firebase Console → Firestore Database → Rules for project lib-proj-f525c.',
+        );
+      }
+    }
+
+    if (signOutOnDeny) {
+      await _safeSignOutAuthOnly();
+    }
+
+    if (firestoreError != null) {
+      throw FirebaseAuthException(
+        code: firestoreError.code,
+        message:
+            'Unable to verify administrator account ($cleanEmail) due to Firestore error (${firestoreError.code}). Check Firebase Console → Firestore Database → Rules.',
+      );
+    }
+
+    throw FirebaseAuthException(
+      code: 'permission-denied',
+      message: 'Access Denied: Google account ($cleanEmail) is not an authorized Administrator of NTTF BookSphere.',
+    );
+  }
+
+  Future<AdminUser> _provisionPrimaryAdmin({
+    required String uid,
+    required String email,
+    String? displayName,
+    String? photoURL,
+    String? phoneNumber,
+    required String nowFormatted,
+    required String method,
+  }) async {
+    final now = DateTime.now();
+    final memberSince = DateFormat('d MMM yyyy').format(now);
+    final resolvedName = (displayName ?? '').trim().isNotEmpty
+        ? displayName!.trim()
+        : 'Guru Gokul Reddy R';
+
+    final admin = AdminUser(
+      uid: uid,
+      displayName: resolvedName,
+      email: email,
+      role: 'Admin',
+      branch: 'BTC',
+      photoURL: (photoURL ?? '').trim(),
+      phone: (phoneNumber ?? '').trim(),
+      lastLogin: nowFormatted,
+      memberSince: memberSince,
+      loginMethod: method,
+    );
+
+    await _firestore.collection('Admin').doc(uid).set({
+      ...admin.toMap(),
+      'createdAt': now.toIso8601String(),
+    }, SetOptions(merge: true));
+
+    return admin;
+  }
+
+  /// Authenticate admin by verified email directly against Firestore 'Admin' (or 'Sub Admin') collection
+  Future<AdminUser?> authenticateAdminByEmail(String email, {String method = 'google_admin_synced'}) async {
+    final nowFormatted = _formatCurrentDate();
+    final lookup = await _lookupAdminByEmail(
+      normalizeEmail(email),
+      nowFormatted: nowFormatted,
+      method: method,
+      recordLogin: true,
+    );
+    return lookup.admin;
+  }
+
+  Future<({AdminUser? admin, FirebaseException? error})> _lookupAdminByEmail(
+    String cleanEmail, {
+    required String nowFormatted,
+    required String method,
+    required bool recordLogin,
+  }) async {
+    if (cleanEmail.isEmpty) {
+      return (admin: null, error: null);
+    }
+
+    FirebaseException? firestoreError;
+
+    // Fast indexed query on `Admin`
+    try {
+      final emailQuery = await _firestore
+          .collection('Admin')
+          .where('email', isEqualTo: cleanEmail)
+          .limit(1)
+          .get();
+      if (emailQuery.docs.isNotEmpty) {
+        final doc = emailQuery.docs.first;
+        if (recordLogin) {
+          await _recordLoginBestEffort(doc.reference, nowFormatted, method);
+        }
+        return (admin: AdminUser.fromFirestore(doc.data(), doc.id), error: null);
+      }
+    } on FirebaseException catch (e) {
+      firestoreError ??= e;
+      if (kDebugMode) {
+        print('[AuthService] Admin email query error: $e');
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print('[AuthService] Admin email query error: $e');
+      }
+    }
+
+    // Case-insensitive scan on `Admin` (handles mixed-case/whitespace stored emails)
+    try {
+      final query = await _firestore.collection('Admin').get();
+      for (final doc in query.docs) {
+        final docEmail = normalizeEmail(doc.data()['email']?.toString());
+        if (docEmail == cleanEmail) {
+          if (recordLogin) {
+            await _recordLoginBestEffort(doc.reference, nowFormatted, method);
+          }
+          return (admin: AdminUser.fromFirestore(doc.data(), doc.id), error: null);
+        }
+      }
+    } on FirebaseException catch (e) {
+      firestoreError ??= e;
+      if (kDebugMode) {
+        print('[AuthService] Admin collection scan error: $e');
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print('[AuthService] Admin collection scan error: $e');
+      }
+    }
+
+    // Case-insensitive scan on `Sub Admin`
+    try {
+      final subQuery = await _firestore.collection('Sub Admin').get();
+      for (final doc in subQuery.docs) {
+        final docEmail = normalizeEmail(doc.data()['email']?.toString());
+        if (docEmail == cleanEmail) {
+          if (recordLogin) {
+            await _recordLoginBestEffort(doc.reference, nowFormatted, method);
+          }
+          return (
+            admin: _subAdminFromData(
+              doc.data(),
+              doc.id,
+              lastLogin: recordLogin ? nowFormatted : null,
+              loginMethod: method,
+            ),
+            error: null,
+          );
+        }
+      }
+    } on FirebaseException catch (e) {
+      firestoreError ??= e;
+      if (kDebugMode) {
+        print('[AuthService] Sub Admin collection scan error: $e');
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print('[AuthService] Sub Admin collection scan error: $e');
+      }
+    }
+
+    return (admin: null, error: firestoreError);
+  }
+
+  Future<void> _recordLoginBestEffort(
+    DocumentReference<Map<String, dynamic>> docRef,
+    String nowFormatted,
+    String method,
+  ) async {
+    try {
+      await docRef.update({
+        'lastLogin': nowFormatted,
+        'loginMethod': method,
+      });
+    } catch (e) {
+      if (kDebugMode) {
+        print('[AuthService] Non-fatal login metadata update error: $e');
+      }
+    }
+  }
+
+  AdminUser _subAdminFromData(
+    Map<String, dynamic> data,
+    String id, {
+    String? lastLogin,
+    required String loginMethod,
+  }) {
+    return AdminUser(
+      uid: id,
+      displayName: data['name'] ?? data['username'] ?? 'Sub Admin',
+      email: data['email'] ?? '',
+      role: 'Sub Admin',
+      branch: data['branch'] ?? 'BTC',
+      photoURL: data['photoURL'] ?? '',
+      phone: data['phone'] ?? '',
+      lastLogin: lastLogin ?? data['lastLogin'] ?? '',
+      memberSince: data['createdAt'] ?? '2024',
+      loginMethod: loginMethod,
+    );
+  }
+
+  Future<void> _safeSignOutAuthOnly() async {
+    try {
+      await _auth.signOut();
+    } catch (_) {}
   }
 
   /// Get list of all registered administrators from Firestore for quick Google account switch
@@ -185,38 +422,6 @@ class AuthService {
     }
   }
 
-  /// Verify and load admin profile from Firestore
-  Future<AdminUser?> _verifyAndLoadAdmin(String uid, String email, String nowFormatted, String method) async {
-    try {
-      final adminDocRef = _firestore.collection('Admin').doc(uid);
-      final adminSnap = await adminDocRef.get();
-
-      if (adminSnap.exists && adminSnap.data() != null) {
-        await adminDocRef.update({
-          'lastLogin': nowFormatted,
-          'loginMethod': method,
-        });
-        return AdminUser.fromFirestore(adminSnap.data()!, uid);
-      }
-
-      final emailQuery = await _firestore.collection('Admin').where('email', isEqualTo: email.toLowerCase()).limit(1).get();
-      if (emailQuery.docs.isNotEmpty) {
-        final doc = emailQuery.docs.first;
-        await doc.reference.update({
-          'lastLogin': nowFormatted,
-          'loginMethod': method,
-        });
-        return AdminUser.fromFirestore(doc.data(), doc.id);
-      }
-    } catch (e) {
-      if (kDebugMode) {
-        print('[AuthService] Admin verification error: $e');
-      }
-    }
-
-    return null;
-  }
-
   /// Fetch currently authenticated admin profile
   Future<AdminUser?> getAdminProfile(String uid) async {
     try {
@@ -227,32 +432,24 @@ class AuthService {
 
       final subDoc = await _firestore.collection('Sub Admin').doc(uid).get();
       if (subDoc.exists && subDoc.data() != null) {
-        final data = subDoc.data()!;
-        return AdminUser(
-          uid: uid,
-          displayName: data['name'] ?? data['username'] ?? 'Sub Admin',
-          email: data['email'] ?? '',
-          role: 'Sub Admin',
-          branch: data['branch'] ?? 'BTC',
-          photoURL: data['photoURL'] ?? '',
-          phone: data['phone'] ?? '',
-          lastLogin: data['lastLogin'] ?? '',
-          memberSince: data['createdAt'] ?? '2024',
+        return _subAdminFromData(
+          subDoc.data()!,
+          uid,
           loginMethod: 'subadmin_auth',
         );
       }
 
       // Fallback: match by Firebase Auth email if Firestore document uses a custom ID
-      final currentEmail = _auth.currentUser?.email?.toLowerCase().trim();
-      if (currentEmail != null && currentEmail.isNotEmpty) {
-        final adminByEmail = await _firestore
-            .collection('Admin')
-            .where('email', isEqualTo: currentEmail)
-            .limit(1)
-            .get();
-        if (adminByEmail.docs.isNotEmpty) {
-          final d = adminByEmail.docs.first;
-          return AdminUser.fromFirestore(d.data(), d.id);
+      final currentEmail = normalizeEmail(_auth.currentUser?.email);
+      if (currentEmail.isNotEmpty) {
+        final lookup = await _lookupAdminByEmail(
+          currentEmail,
+          nowFormatted: _formatCurrentDate(),
+          method: 'session_sync',
+          recordLogin: false,
+        );
+        if (lookup.admin != null) {
+          return lookup.admin;
         }
       }
     } catch (e) {
@@ -271,13 +468,11 @@ class AuthService {
 
   /// Sign Out
   Future<void> signOut() async {
-    if (!kIsWeb) {
+    if (!_isWeb) {
       try {
         await _mobileGoogleSignIn.signOut();
       } catch (_) {}
     }
-    try {
-      await _auth.signOut();
-    } catch (_) {}
+    await _safeSignOutAuthOnly();
   }
 }
