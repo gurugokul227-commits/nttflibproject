@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/admin_user.dart';
 import '../services/auth_service.dart';
@@ -104,6 +104,25 @@ class AuthProvider extends ChangeNotifier {
         // Refresh profile in background asynchronously
         _refreshProfileInBackground(savedUid);
         return true;
+      }
+
+      // Check pending Web OAuth redirect result (for standalone PWAs where popups are blocked)
+      if (kIsWeb) {
+        try {
+          final redirectAdmin = await _authService.completeWebRedirectSignIn();
+          if (redirectAdmin != null) {
+            _errorMessage = null;
+            _currentAdmin = redirectAdmin;
+            await _saveSession(redirectAdmin);
+            notifyListeners();
+            return true;
+          }
+        } catch (e) {
+          _errorMessage = 'Authentication error: $e';
+          _currentAdmin = null;
+          notifyListeners();
+          return false;
+        }
       }
 
       // Check native Firebase currentUser if SharedPreferences was empty

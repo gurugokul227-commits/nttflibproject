@@ -257,12 +257,36 @@
       window.addEventListener('online', notifyBridge);
       window.addEventListener('offline', notifyBridge);
 
+      function hasActiveAdminSession() {
+        try {
+          return localStorage.getItem('flutter.admin_is_logged_in') === 'true';
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function activateWaitingOrNotify(worker) {
+        if (!worker || !navigator.serviceWorker.controller) return;
+        // If no admin session is active yet (e.g. stuck on login screen), immediately
+        // switch to the newest deployed Service Worker so cached auth fixes take effect.
+        if (!hasActiveAdminSession()) {
+          try {
+            if (sessionStorage.getItem('bs_sw_auto_applied') !== '1') {
+              sessionStorage.setItem('bs_sw_auto_applied', '1');
+              worker.postMessage({ type: 'SKIP_WAITING' });
+              return;
+            }
+          } catch (_) {}
+        }
+        updateAvailable = true;
+        notifyBridge();
+      }
+
       function trackInstallingWorker(worker) {
         if (!worker) return;
         worker.addEventListener('statechange', function () {
           if (worker.state === 'installed' && navigator.serviceWorker.controller) {
-            updateAvailable = true;
-            notifyBridge();
+            activateWaitingOrNotify(worker);
           }
         });
       }
@@ -354,8 +378,9 @@
             }
 
             if (swRegistration.waiting && navigator.serviceWorker.controller) {
-              updateAvailable = true;
-              notifyBridge();
+              activateWaitingOrNotify(swRegistration.waiting);
+            } else {
+              try { sessionStorage.removeItem('bs_sw_auto_applied'); } catch (_) {}
             }
 
             if (swRegistration.installing) {

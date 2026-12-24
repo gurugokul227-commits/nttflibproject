@@ -54,29 +54,24 @@ class AuthService {
       return await authenticateAdminByEmail(preferredEmail, method: 'google_account_selected');
     }
 
-    // 2. On Flutter Web, use Firebase Auth Google popup (works natively with Firebase authDomain)
+    // 2. On Flutter Web, use Firebase Auth Google popup (falls back to redirect in strict PWA shells)
     if (_isWeb) {
+      final googleProvider = GoogleAuthProvider()
+        ..setCustomParameters({'prompt': 'select_account'});
       try {
-        final googleProvider = GoogleAuthProvider();
-        googleProvider.setCustomParameters({'prompt': 'select_account'});
         final userCredential = await _auth.signInWithPopup(googleProvider);
         final fbUser = userCredential.user;
         if (fbUser == null) {
           return null;
         }
 
-        return await _authorizeAndSyncUser(
-          uid: fbUser.uid,
-          email: fbUser.email ?? '',
-          displayName: fbUser.displayName,
-          photoURL: fbUser.photoURL,
-          phoneNumber: fbUser.phoneNumber,
-          nowFormatted: nowFormatted,
-          method: 'google_web',
-          signOutOnDeny: true,
-        );
+        return await _authorizeFirebaseUser(fbUser, nowFormatted, 'google_web');
       } on FirebaseAuthException catch (e) {
         if (e.code == 'popup-closed-by-user' || e.code == 'cancelled-popup-request') {
+          return null;
+        }
+        if (e.code == 'popup-blocked' || e.code == 'operation-not-supported-in-this-environment') {
+          await _auth.signInWithRedirect(googleProvider);
           return null;
         }
         rethrow;
@@ -134,6 +129,48 @@ class AuthService {
 
       rethrow;
     }
+  }
+
+  /// Completes a pending Web Google Sign-In redirect flow (used in standalone PWAs
+  /// when popups are blocked by the browser/WebView).
+  Future<AdminUser?> completeWebRedirectSignIn() async {
+    if (!_isWeb) return null;
+    try {
+      final result = await _auth.getRedirectResult();
+      final fbUser = result.user;
+      if (fbUser == null) {
+        return null;
+      }
+      return await _authorizeFirebaseUser(
+        fbUser,
+        _formatCurrentDate(),
+        'google_web_redirect',
+      );
+    } on FirebaseAuthException {
+      rethrow;
+    } catch (e) {
+      if (kDebugMode) {
+        print('[AuthService] getRedirectResult error: $e');
+      }
+      return null;
+    }
+  }
+
+  Future<AdminUser> _authorizeFirebaseUser(
+    User fbUser,
+    String nowFormatted,
+    String method,
+  ) {
+    return _authorizeAndSyncUser(
+      uid: fbUser.uid,
+      email: fbUser.email ?? '',
+      displayName: fbUser.displayName,
+      photoURL: fbUser.photoURL,
+      phoneNumber: fbUser.phoneNumber,
+      nowFormatted: nowFormatted,
+      method: method,
+      signOutOnDeny: true,
+    );
   }
 
   /// Verify an authenticated Google user against Firestore `Admin` / `Sub Admin`,

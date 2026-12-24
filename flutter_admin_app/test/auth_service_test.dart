@@ -271,7 +271,10 @@ class _FakeUserCredential implements UserCredential {
 
 class _FakeFirebaseAuth implements FirebaseAuth {
   User? signedInUser;
+  User? redirectUser;
+  FirebaseAuthException? popupException;
   int signOutCount = 0;
+  int redirectCalls = 0;
 
   @override
   User? get currentUser => signedInUser;
@@ -281,7 +284,20 @@ class _FakeFirebaseAuth implements FirebaseAuth {
 
   @override
   Future<UserCredential> signInWithPopup(AuthProvider provider) async {
+    if (popupException != null) {
+      throw popupException!;
+    }
     return _FakeUserCredential(signedInUser);
+  }
+
+  @override
+  Future<void> signInWithRedirect(AuthProvider provider) async {
+    redirectCalls++;
+  }
+
+  @override
+  Future<UserCredential> getRedirectResult() async {
+    return _FakeUserCredential(redirectUser);
   }
 
   @override
@@ -526,6 +542,36 @@ void main() {
 
       expect(profile, isNotNull);
       expect(profile!.uid, 'custom_id');
+    });
+
+    test('falls back to signInWithRedirect when PWA popup is blocked', () async {
+      final db = _InMemoryFirestore();
+      final auth = _FakeFirebaseAuth()
+        ..popupException = FirebaseAuthException(code: 'popup-blocked');
+      final service = AuthService(auth: auth, firestore: db, isWeb: true);
+
+      final result = await service.signInWithGoogle();
+
+      expect(result, isNull);
+      expect(auth.redirectCalls, 1);
+    });
+
+    test('completeWebRedirectSignIn authorizes and provisions primary admin after PWA redirect', () async {
+      final db = _InMemoryFirestore();
+      final auth = _FakeFirebaseAuth()
+        ..redirectUser = _FakeUser(
+          uid: 'redirect_uid_1',
+          email: 'gurugokul227@gmail.com',
+          displayName: 'Guru Gokul Reddy R',
+        );
+      final service = AuthService(auth: auth, firestore: db, isWeb: true);
+
+      final admin = await service.completeWebRedirectSignIn();
+
+      expect(admin, isNotNull);
+      expect(admin!.uid, 'redirect_uid_1');
+      expect(admin.loginMethod, 'google_web_redirect');
+      expect(db.store['Admin']!['redirect_uid_1']?['email'], 'gurugokul227@gmail.com');
     });
   });
 }

@@ -75,6 +75,16 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> with TickerProvider
 
     // 4. Initialize muted looping LOGIN_PAGE.mp4 video
     _initVideoPlayer();
+
+    if (kIsWeb) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final err = context.read<AuthProvider>().errorMessage;
+        if (err != null && err.isNotEmpty) {
+          _showWebAuthError(err);
+        }
+      });
+    }
   }
 
   Future<void> _initVideoPlayer() async {
@@ -110,6 +120,19 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> with TickerProvider
     super.dispose();
   }
 
+  void _showWebAuthError(String rawError) {
+    final displayMsg = rawError.contains('unauthorized-domain')
+        ? 'Domain not authorized in Firebase Console (Authentication → Settings → Authorized domains).'
+        : rawError.replaceFirst('Authentication error: ', '');
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(displayMsg),
+        backgroundColor: const Color(0xFFEF4444),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   Future<void> _handleGoogleSignIn({String? preferredEmail}) async {
     if (_isSigningIn) return;
     setState(() => _isSigningIn = true);
@@ -124,17 +147,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> with TickerProvider
         Navigator.pushReplacementNamed(context, '/dashboard');
       } else if (auth.errorMessage != null) {
         if (kIsWeb) {
-          final err = auth.errorMessage!;
-          final displayMsg = err.contains('unauthorized-domain')
-              ? 'Domain not authorized in Firebase Console (Authentication → Settings → Authorized domains).'
-              : err.replaceFirst('Authentication error: ', '');
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(displayMsg),
-              backgroundColor: const Color(0xFFEF4444),
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
+          _showWebAuthError(auth.errorMessage!);
         } else {
           _showAccountSelectorSheet();
         }
@@ -142,13 +155,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> with TickerProvider
     } catch (e) {
       if (mounted) {
         if (kIsWeb) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Sign-in failed: $e'),
-              backgroundColor: const Color(0xFFEF4444),
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
+          _showWebAuthError('Sign-in failed: $e');
         } else {
           _showAccountSelectorSheet();
         }
