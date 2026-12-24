@@ -7,6 +7,7 @@ import '../config/app_constants.dart';
 import '../models/book.dart';
 import '../providers/auth_provider.dart';
 import '../providers/books_provider.dart';
+import '../theme/app_theme.dart';
 
 class AddEditBookScreen extends StatefulWidget {
   final Book? book;
@@ -136,6 +137,13 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppTheme.isDark(context);
+    final surfaceColor = AppTheme.cardSurface(context);
+    final borderColor = AppTheme.borderSubtle(context);
+    final headingColor = AppTheme.headingText(context);
+    final subColor = AppTheme.secondaryText(context);
+    final accent = AppTheme.accentBlue(context);
+
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -158,16 +166,21 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
                     width: 140,
                     height: 190,
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: surfaceColor,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: AppConstants.royalBlue.withOpacity(0.3), width: 1.5),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.04),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
+                      border: Border.all(
+                        color: isDark ? borderColor : accent.withValues(alpha: 0.35),
+                        width: 1.5,
+                      ),
+                      boxShadow: isDark
+                          ? null
+                          : [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.04),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
                     ),
                     child: _pickedImageBytes != null
                         ? Stack(
@@ -205,24 +218,24 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
                               Container(
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: AppConstants.royalBlue.withOpacity(0.1),
+                                  color: accent.withValues(alpha: 0.14),
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(Icons.add_a_photo_rounded, color: AppConstants.royalBlue, size: 28),
+                                child: Icon(Icons.add_a_photo_rounded, color: accent, size: 28),
                               ),
                               const SizedBox(height: 8),
-                              const Text(
+                              Text(
                                 'Upload Cover',
                                 style: TextStyle(
-                                  color: AppConstants.royalBlue,
+                                  color: accent,
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
                               const SizedBox(height: 2),
-                              const Text(
+                              Text(
                                 'Max 700 KB',
-                                style: TextStyle(color: AppConstants.textMuted, fontSize: 10),
+                                style: TextStyle(color: subColor, fontSize: 10),
                               ),
                             ],
                           ),
@@ -232,59 +245,70 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
               const SizedBox(height: 24),
 
               // Title Field
-              const Text('Book Title *', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              Text(
+                'Book Title *',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: headingColor),
+              ),
               const SizedBox(height: 6),
               TextFormField(
                 controller: _titleController,
-                decoration: const InputDecoration(
+                style: TextStyle(color: headingColor, fontSize: 14),
+                decoration: InputDecoration(
                   hintText: 'Enter complete book title',
-                  prefixIcon: Icon(Icons.title_rounded, color: AppConstants.textMuted, size: 20),
+                  prefixIcon: Icon(Icons.title_rounded, color: subColor, size: 20),
                 ),
                 validator: (val) => val == null || val.trim().isEmpty ? 'Title is required' : null,
               ),
               const SizedBox(height: 16),
 
               // Author Field
-              const Text('Author Name *', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              Text(
+                'Author Name *',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: headingColor),
+              ),
               const SizedBox(height: 6),
               TextFormField(
                 controller: _authorController,
-                decoration: const InputDecoration(
+                style: TextStyle(color: headingColor, fontSize: 14),
+                decoration: InputDecoration(
                   hintText: 'Enter author full name',
-                  prefixIcon: Icon(Icons.person_outline_rounded, color: AppConstants.textMuted, size: 20),
+                  prefixIcon: Icon(Icons.person_outline_rounded, color: subColor, size: 20),
                 ),
                 validator: (val) => val == null || val.trim().isEmpty ? 'Author is required' : null,
               ),
               const SizedBox(height: 16),
 
               // Quantity Selector
-              const Text('Quantity (Copies) *', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              Text(
+                'Quantity (Copies) *',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: headingColor),
+              ),
               const SizedBox(height: 6),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: isDark ? AppConstants.darkBgSecondary : surfaceColor,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  border: Border.all(color: borderColor),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.inventory_2_outlined, color: AppConstants.textMuted, size: 20),
+                    Icon(Icons.inventory_2_outlined, color: subColor, size: 20),
                     const SizedBox(width: 12),
-                    const Text('Available Stock', style: TextStyle(fontSize: 14, color: AppConstants.textMain)),
+                    Text('Available Stock', style: TextStyle(fontSize: 14, color: headingColor)),
                     const Spacer(),
                     IconButton(
-                      icon: const Icon(Icons.remove_circle_outline, color: AppConstants.royalBlue),
+                      icon: Icon(Icons.remove_circle_outline, color: accent),
                       onPressed: () {
                         if (_quantity > 1) setState(() => _quantity--);
                       },
                     ),
                     Text(
                       '$_quantity',
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppConstants.textDark),
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: headingColor),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.add_circle_outline, color: AppConstants.royalBlue),
+                      icon: Icon(Icons.add_circle_outline, color: accent),
                       onPressed: () => setState(() => _quantity++),
                     ),
                   ],
@@ -293,10 +317,14 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
               const SizedBox(height: 16),
 
               // Description Field
-              const Text('Description', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              Text(
+                'Description',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: headingColor),
+              ),
               const SizedBox(height: 6),
               TextFormField(
                 controller: _descController,
+                style: TextStyle(color: headingColor, fontSize: 14),
                 maxLines: 4,
                 decoration: const InputDecoration(
                   hintText: 'Write a brief description or syllabus summary of the book...',
@@ -308,7 +336,7 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
               // Submit Button
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppConstants.royalBlue,
+                  backgroundColor: accent,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
@@ -350,13 +378,17 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
+              Text(
                 'Select Cover Photo',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppConstants.textDark),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                  color: AppTheme.headingText(ctx),
+                ),
               ),
               const SizedBox(height: 14),
               ListTile(
-                leading: const Icon(Icons.photo_library_rounded, color: AppConstants.royalBlue),
+                leading: Icon(Icons.photo_library_rounded, color: AppTheme.accentBlue(ctx)),
                 title: const Text('Choose from Gallery'),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -364,7 +396,7 @@ class _AddEditBookScreenState extends State<AddEditBookScreen> {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.camera_alt_rounded, color: AppConstants.accentOrange),
+                leading: Icon(Icons.camera_alt_rounded, color: AppTheme.accentOrange(ctx)),
                 title: const Text('Take a Photo with Camera'),
                 onTap: () {
                   Navigator.pop(ctx);

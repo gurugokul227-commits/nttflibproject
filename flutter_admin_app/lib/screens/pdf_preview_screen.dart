@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../config/app_constants.dart';
+import '../theme/app_theme.dart';
 
 class PdfPreviewScreen extends StatefulWidget {
   final String title;
@@ -63,15 +64,18 @@ class _PdfPreviewScreenState extends State<PdfPreviewScreen> {
             },
           ),
           if (_isLoading)
-            const Center(
+            Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CircularProgressIndicator(color: AppConstants.royalBlue),
-                  SizedBox(height: 12),
+                  CircularProgressIndicator(color: AppTheme.accentBlue(context)),
+                  const SizedBox(height: 12),
                   Text(
                     'Loading document...',
-                    style: TextStyle(color: AppConstants.textMain, fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                      color: AppTheme.primaryText(context),
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ],
               ),

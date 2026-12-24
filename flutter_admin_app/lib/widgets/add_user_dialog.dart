@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/sub_admin_user.dart';
 import '../providers/users_provider.dart';
+import '../theme/app_theme.dart';
 
 class AddUserDialog extends StatefulWidget {
   final SubAdminUser subAdmin;
@@ -218,9 +219,47 @@ class _AddUserDialogState extends State<AddUserDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppTheme.isDark(context);
+    final dialogBg = AppTheme.cardSurface(context);
+    final elevatedBg = AppTheme.elevatedSurface(context);
+    final fieldBg = AppTheme.secondaryBg(context);
+    final headingColor = AppTheme.headingText(context);
+    final subColor = AppTheme.secondaryText(context);
+    final borderColor = AppTheme.borderSubtle(context);
+    final accent = AppTheme.accentBlue(context);
+
+    InputDecoration dialogInputDecoration({
+      required String hint,
+      Widget? suffixIcon,
+    }) {
+      return InputDecoration(
+        filled: true,
+        fillColor: fieldBg,
+        hintText: hint,
+        hintStyle: TextStyle(color: subColor, fontSize: 13),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        suffixIcon: suffixIcon,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: borderColor),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: borderColor),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: accent, width: 1.6),
+        ),
+      );
+    }
+
     return Dialog(
-      backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      backgroundColor: dialogBg,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: isDark ? BorderSide(color: borderColor) : BorderSide.none,
+      ),
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 540),
@@ -234,27 +273,27 @@ class _AddUserDialogState extends State<AddUserDialog> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  const Icon(Icons.person_add_rounded, color: Color(0xFF2563EB), size: 24),
+                  Icon(Icons.person_add_rounded, color: accent, size: 24),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        const Text(
+                        Text(
                           'Add User for ',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF2563EB),
+                            color: accent,
                           ),
                         ),
                         Flexible(
                           child: Text(
                             widget.subAdmin.name,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
-                              color: Color(0xFF1E293B),
+                              color: headingColor,
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -263,16 +302,18 @@ class _AddUserDialogState extends State<AddUserDialog> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE0F2FE),
-                            border: Border.all(color: const Color(0xFFBAE6FD)),
+                            color: isDark ? elevatedBg : const Color(0xFFE0F2FE),
+                            border: Border.all(
+                              color: isDark ? borderColor : const Color(0xFFBAE6FD),
+                            ),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
                             _courseCode,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF0369A1),
+                              color: accent,
                             ),
                           ),
                         ),
@@ -280,7 +321,7 @@ class _AddUserDialogState extends State<AddUserDialog> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close, color: Color(0xFF94A3B8), size: 20),
+                    icon: Icon(Icons.close, color: subColor, size: 20),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                     onPressed: () => Navigator.pop(context),
@@ -288,11 +329,13 @@ class _AddUserDialogState extends State<AddUserDialog> {
                 ],
               ),
               const SizedBox(height: 16),
-              const Divider(height: 1, color: Color(0xFFE2E8F0)),
+              Divider(height: 1, color: borderColor),
               const SizedBox(height: 16),
 
               // 2. Tabs: [ Single User ]  [ Bulk Add (Excel / CSV) ]
-              Row(
+              Wrap(
+                spacing: 10,
+                runSpacing: 8,
                 children: [
                   InkWell(
                     onTap: () => setState(() => _selectedTab = 0),
@@ -300,35 +343,34 @@ class _AddUserDialogState extends State<AddUserDialog> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
-                        color: _selectedTab == 0 ? const Color(0xFF2563EB) : const Color(0xFFF1F5F9),
+                        color: _selectedTab == 0 ? accent : elevatedBg,
                         borderRadius: BorderRadius.circular(8),
-                        border: _selectedTab == 0 ? null : Border.all(color: const Color(0xFFCBD5E1)),
+                        border: _selectedTab == 0 ? null : Border.all(color: borderColor),
                       ),
                       child: Text(
                         'Single User',
                         style: TextStyle(
-                          color: _selectedTab == 0 ? Colors.white : const Color(0xFF475569),
+                          color: _selectedTab == 0 ? Colors.white : subColor,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 10),
                   InkWell(
                     onTap: () => setState(() => _selectedTab = 1),
                     borderRadius: BorderRadius.circular(8),
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
-                        color: _selectedTab == 1 ? const Color(0xFF2563EB) : const Color(0xFFF1F5F9),
+                        color: _selectedTab == 1 ? accent : elevatedBg,
                         borderRadius: BorderRadius.circular(8),
-                        border: _selectedTab == 1 ? null : Border.all(color: const Color(0xFFCBD5E1)),
+                        border: _selectedTab == 1 ? null : Border.all(color: borderColor),
                       ),
                       child: Text(
                         'Bulk Add (Excel / CSV)',
                         style: TextStyle(
-                          color: _selectedTab == 1 ? Colors.white : const Color(0xFF475569),
+                          color: _selectedTab == 1 ? Colors.white : subColor,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                         ),
@@ -347,52 +389,30 @@ class _AddUserDialogState extends State<AddUserDialog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Student Name
-                      const Text(
+                      Text(
                         'Student Name:',
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF1E293B)),
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: headingColor),
                       ),
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: _nameController,
+                        style: TextStyle(color: headingColor, fontSize: 14),
                         validator: (v) => v == null || v.trim().isEmpty ? 'Please enter student name' : null,
-                        decoration: InputDecoration(
-                          hintText: 'Enter Student Name',
-                          hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                          ),
-                        ),
+                        decoration: dialogInputDecoration(hint: 'Enter Student Name'),
                       ),
                       const SizedBox(height: 16),
 
                       // BTC ID
-                      const Text(
+                      Text(
                         'BTC ID:',
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF1E293B)),
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: headingColor),
                       ),
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: _btcIdController,
+                        style: TextStyle(color: headingColor, fontSize: 14),
                         validator: (v) => v == null || v.trim().isEmpty ? 'Please enter student BTC ID' : null,
-                        decoration: InputDecoration(
-                          hintText: 'Enter BTC ID',
-                          hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                          ),
-                        ),
+                        decoration: dialogInputDecoration(hint: 'Enter BTC ID'),
                       ),
                       const SizedBox(height: 16),
 
@@ -400,19 +420,20 @@ class _AddUserDialogState extends State<AddUserDialog> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
+                          Text(
                             'Course (Fixed):',
-                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF1E293B)),
+                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: headingColor),
                           ),
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFE2E8F0),
+                              color: isDark ? elevatedBg : const Color(0xFFE2E8F0),
                               borderRadius: BorderRadius.circular(12),
+                              border: isDark ? Border.all(color: borderColor) : null,
                             ),
                             child: Text(
                               _courseCode,
-                              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF334155)),
+                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: headingColor),
                             ),
                           ),
                         ],
@@ -421,57 +442,48 @@ class _AddUserDialogState extends State<AddUserDialog> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF1F5F9),
+                          color: isDark ? fieldBg : const Color(0xFFF1F5F9),
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: const Color(0xFFCBD5E1)),
+                          border: Border.all(color: borderColor),
                         ),
                         child: Row(
                           children: [
                             Expanded(
                               child: Text(
                                 _courseDisplay,
-                                style: const TextStyle(
-                                  color: Color(0xFF1E293B),
+                                style: TextStyle(
+                                  color: headingColor,
                                   fontWeight: FontWeight.w600,
                                   fontSize: 13,
                                 ),
                               ),
                             ),
-                            const Icon(Icons.lock_rounded, color: Color(0xFF64748B), size: 16),
+                            Icon(Icons.lock_rounded, color: subColor, size: 16),
                           ],
                         ),
                       ),
                       const SizedBox(height: 16),
 
                       // Password
-                      const Text(
+                      Text(
                         'Password:',
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF1E293B)),
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: headingColor),
                       ),
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: _passwordController,
+                        style: TextStyle(color: headingColor, fontSize: 14),
                         obscureText: _obscurePassword,
                         validator: (v) => v == null || v.trim().isEmpty ? 'Please enter a password' : null,
-                        decoration: InputDecoration(
-                          hintText: 'Enter Password',
-                          hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        decoration: dialogInputDecoration(
+                          hint: 'Enter Password',
                           suffixIcon: IconButton(
                             icon: Icon(
                               _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                              color: const Color(0xFF64748B),
+                              color: subColor,
                               size: 20,
                             ),
                             onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
                           ),
                         ),
                       ),
@@ -494,7 +506,7 @@ class _AddUserDialogState extends State<AddUserDialog> {
                             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
                           ),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF2563EB),
+                            backgroundColor: accent,
                             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                           ),
@@ -512,18 +524,24 @@ class _AddUserDialogState extends State<AddUserDialog> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFEFF6FF),
+                        color: isDark ? elevatedBg : const Color(0xFFEFF6FF),
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFFBFDBFE)),
+                        border: Border.all(
+                          color: isDark ? borderColor : const Color(0xFFBFDBFE),
+                        ),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.info_rounded, color: Color(0xFF1E40AF), size: 18),
+                          Icon(Icons.info_rounded, color: accent, size: 18),
                           const SizedBox(width: 8),
-                          const Expanded(
+                          Expanded(
                             child: Text(
                               'Columns: Name, BTC ID, Password',
-                              style: TextStyle(color: Color(0xFF1E40AF), fontSize: 12, fontWeight: FontWeight.w500),
+                              style: TextStyle(
+                                color: isDark ? headingColor : const Color(0xFF1E40AF),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ),
                         ],
@@ -539,26 +557,26 @@ class _AddUserDialogState extends State<AddUserDialog> {
                         width: double.infinity,
                         padding: const EdgeInsets.all(24),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF8FAFC),
+                          color: fieldBg,
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFFCBD5E1), style: BorderStyle.solid),
+                          border: Border.all(color: borderColor, style: BorderStyle.solid),
                         ),
                         child: Column(
                           children: [
-                            const Icon(Icons.upload_file_rounded, color: Color(0xFF2563EB), size: 36),
+                            Icon(Icons.upload_file_rounded, color: accent, size: 36),
                             const SizedBox(height: 8),
                             Text(
                               _selectedFileName ?? 'Tap to select CSV file',
                               style: TextStyle(
-                                color: _selectedFileName != null ? const Color(0xFF1E293B) : const Color(0xFF64748B),
+                                color: _selectedFileName != null ? headingColor : subColor,
                                 fontWeight: _selectedFileName != null ? FontWeight.bold : FontWeight.w500,
                                 fontSize: 13,
                               ),
                             ),
                             const SizedBox(height: 4),
-                            const Text(
+                            Text(
                               'Supports comma-separated values (.csv)',
-                              style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                              style: TextStyle(color: subColor, fontSize: 11),
                             ),
                           ],
                         ),
@@ -569,25 +587,32 @@ class _AddUserDialogState extends State<AddUserDialog> {
                       const SizedBox(height: 14),
                       Text(
                         'Found ${_parsedBulkUsers.length} students to import:',
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF1E293B)),
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: headingColor),
                       ),
                       const SizedBox(height: 8),
                       Container(
                         constraints: const BoxConstraints(maxHeight: 150),
                         decoration: BoxDecoration(
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                          color: fieldBg,
+                          border: Border.all(color: borderColor),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: ListView.separated(
                           shrinkWrap: true,
                           itemCount: _parsedBulkUsers.length,
-                          separatorBuilder: (_, __) => const Divider(height: 1),
+                          separatorBuilder: (_, __) => Divider(height: 1, color: borderColor),
                           itemBuilder: (ctx, i) {
                             final u = _parsedBulkUsers[i];
                             return ListTile(
                               dense: true,
-                              title: Text(u['name'] ?? '', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                              subtitle: Text('BTC ID: ${u['btcId']}', style: const TextStyle(fontSize: 11)),
+                              title: Text(
+                                u['name'] ?? '',
+                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: headingColor),
+                              ),
+                              subtitle: Text(
+                                'BTC ID: ${u['btcId']}',
+                                style: TextStyle(fontSize: 11, color: subColor),
+                              ),
                             );
                           },
                         ),
@@ -598,7 +623,7 @@ class _AddUserDialogState extends State<AddUserDialog> {
                         child: ElevatedButton(
                           onPressed: _isLoading ? null : _importBulkUsers,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF2563EB),
+                            backgroundColor: accent,
                             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                           ),

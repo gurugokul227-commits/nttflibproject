@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../config/app_constants.dart';
+import '../theme/app_theme.dart';
 
 class ConfirmDialog extends StatelessWidget {
   final String title;
@@ -36,8 +37,17 @@ class ConfirmDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final headingColor = AppTheme.headingText(context);
+    final bodyColor = AppTheme.primaryText(context);
+    final cancelColor = AppTheme.secondaryText(context);
+
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: AppTheme.isDark(context)
+            ? const BorderSide(color: AppConstants.darkBorder)
+            : BorderSide.none,
+      ),
       title: Row(
         children: [
           Icon(Icons.warning_amber_rounded, color: confirmColor, size: 26),
@@ -45,8 +55,8 @@ class ConfirmDialog extends StatelessWidget {
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(
-                color: AppConstants.textDark,
+              style: TextStyle(
+                color: headingColor,
                 fontWeight: FontWeight.bold,
                 fontSize: 18,
               ),
@@ -56,13 +66,16 @@ class ConfirmDialog extends StatelessWidget {
       ),
       content: Text(
         message,
-        style: const TextStyle(color: AppConstants.textMain, fontSize: 14),
+        style: TextStyle(color: bodyColor, fontSize: 14),
       ),
       actionsPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Cancel', style: TextStyle(color: AppConstants.textMuted, fontWeight: FontWeight.w600)),
+          child: Text(
+            'Cancel',
+            style: TextStyle(color: cancelColor, fontWeight: FontWeight.w600),
+          ),
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(

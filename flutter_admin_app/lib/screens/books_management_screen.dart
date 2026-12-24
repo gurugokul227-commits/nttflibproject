@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../config/app_constants.dart';
 import '../models/book.dart';
 import '../models/story_comic_book.dart';
 import '../providers/books_provider.dart';
 import '../providers/story_comic_provider.dart';
+import '../theme/app_theme.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/custom_app_bar.dart';
 import '../widgets/custom_bottom_nav.dart';
@@ -40,13 +42,14 @@ class _BooksManagementScreenState extends State<BooksManagementScreen> {
     final storyProvider = context.watch<StoryComicProvider>();
     final storiesList = storyProvider.stories;
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0B132B) : const Color(0xFFF8FAFC);
-    final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
-    final textColor = isDark ? Colors.white : const Color(0xFF1E293B);
-    final subTextColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
-    final searchBg = isDark ? const Color(0xFF0F172A) : Colors.white;
+    final isDark = AppTheme.isDark(context);
+    final bgColor = isDark ? AppConstants.darkBgMain : const Color(0xFFF8FAFC);
+    final cardBg = AppTheme.cardSurface(context);
+    final cardBorder = AppTheme.borderSubtle(context);
+    final textColor = AppTheme.headingText(context);
+    final subTextColor = AppTheme.secondaryText(context);
+    final searchBg = AppTheme.secondaryBg(context);
+    final accent = AppTheme.accentBlue(context);
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -93,7 +96,7 @@ class _BooksManagementScreenState extends State<BooksManagementScreen> {
             Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF0F172A) : const Color(0xFFEFF6FF),
+                color: isDark ? AppConstants.darkBgSecondary : const Color(0xFFEFF6FF),
                 borderRadius: BorderRadius.circular(30),
                 border: Border.all(color: cardBorder),
               ),
@@ -105,9 +108,9 @@ class _BooksManagementScreenState extends State<BooksManagementScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
                       decoration: BoxDecoration(
-                        color: _activePillTab == 0 ? const Color(0xFF2563EB) : Colors.transparent,
+                        color: _activePillTab == 0 ? accent : Colors.transparent,
                         borderRadius: BorderRadius.circular(22),
-                        boxShadow: _activePillTab == 0
+                        boxShadow: _activePillTab == 0 && !isDark
                             ? [
                                 BoxShadow(
                                   color: const Color(0xFF2563EB).withValues(alpha: 0.35),
@@ -120,7 +123,7 @@ class _BooksManagementScreenState extends State<BooksManagementScreen> {
                       child: Text(
                         'Books',
                         style: TextStyle(
-                          color: _activePillTab == 0 ? Colors.white : (isDark ? const Color(0xFFCBD5E1) : const Color(0xFF1E293B)),
+                          color: _activePillTab == 0 ? Colors.white : subTextColor,
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                         ),
@@ -133,9 +136,9 @@ class _BooksManagementScreenState extends State<BooksManagementScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
                       decoration: BoxDecoration(
-                        color: _activePillTab == 1 ? const Color(0xFF2563EB) : Colors.transparent,
+                        color: _activePillTab == 1 ? accent : Colors.transparent,
                         borderRadius: BorderRadius.circular(22),
-                        boxShadow: _activePillTab == 1
+                        boxShadow: _activePillTab == 1 && !isDark
                             ? [
                                 BoxShadow(
                                   color: const Color(0xFF2563EB).withValues(alpha: 0.35),
@@ -148,7 +151,7 @@ class _BooksManagementScreenState extends State<BooksManagementScreen> {
                       child: Text(
                         'Comic',
                         style: TextStyle(
-                          color: _activePillTab == 1 ? Colors.white : (isDark ? const Color(0xFFCBD5E1) : const Color(0xFF1E293B)),
+                          color: _activePillTab == 1 ? Colors.white : subTextColor,
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                         ),
@@ -430,11 +433,11 @@ class _BooksManagementScreenState extends State<BooksManagementScreen> {
         : (book.branch.trim().isNotEmpty ? 'NTTF ${book.branch} Library' : 'Technical Reference');
 
     final isAvailable = book.status.toLowerCase() == 'available' && book.quantity > 0;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9);
-    final textColor = isDark ? Colors.white : const Color(0xFF1E293B);
-    final subTextColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+    final isDark = AppTheme.isDark(context);
+    final cardBg = AppTheme.cardSurface(context);
+    final cardBorder = isDark ? AppConstants.darkBorder : const Color(0xFFF1F5F9);
+    final textColor = AppTheme.headingText(context);
+    final subTextColor = AppTheme.secondaryText(context);
 
     return InkWell(
       onTap: () => _showBookDetailsSheet(context, book),
@@ -445,14 +448,16 @@ class _BooksManagementScreenState extends State<BooksManagementScreen> {
         decoration: BoxDecoration(
           color: cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: cardBorder, width: 1.2),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.02),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          border: Border.all(color: cardBorder, width: 1.0),
+          boxShadow: isDark
+              ? null
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.02),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -509,16 +514,16 @@ class _BooksManagementScreenState extends State<BooksManagementScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
                     color: isAvailable
-                        ? (isDark ? const Color(0xFF064E3B) : const Color(0xFFDCFCE7))
-                        : (isDark ? const Color(0xFF7F1D1D) : const Color(0xFFFEE2E2)),
+                        ? AppTheme.successBg(context)
+                        : AppTheme.errorBg(context),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
                     book.status,
                     style: TextStyle(
                       color: isAvailable
-                          ? (isDark ? const Color(0xFF34D399) : const Color(0xFF16A34A))
-                          : (isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626)),
+                          ? AppTheme.successText(context)
+                          : AppTheme.errorText(context),
                       fontSize: 10.5,
                       fontWeight: FontWeight.w700,
                     ),
@@ -549,11 +554,13 @@ class _BooksManagementScreenState extends State<BooksManagementScreen> {
   }
 
   void _showBookDetailsSheet(BuildContext context, Book book) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final sheetBg = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final textColor = isDark ? Colors.white : const Color(0xFF1E293B);
-    final subTextColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
-    final tagBg = isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9);
+    final isDark = AppTheme.isDark(context);
+    final sheetBg = AppTheme.cardSurface(context);
+    final textColor = AppTheme.headingText(context);
+    final subTextColor = AppTheme.secondaryText(context);
+    final tagBg = AppTheme.elevatedSurface(context);
+    final borderColor = AppTheme.borderSubtle(context);
+    final accent = AppTheme.accentBlue(context);
 
     showModalBottomSheet(
       context: context,
@@ -563,6 +570,7 @@ class _BooksManagementScreenState extends State<BooksManagementScreen> {
         decoration: BoxDecoration(
           color: sheetBg,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          border: isDark ? Border(top: BorderSide(color: borderColor)) : null,
         ),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
         child: Column(
@@ -574,7 +582,7 @@ class _BooksManagementScreenState extends State<BooksManagementScreen> {
                 width: 44,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF475569) : const Color(0xFFE2E8F0),
+                  color: borderColor,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -604,15 +612,16 @@ class _BooksManagementScreenState extends State<BooksManagementScreen> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
-                              color: isDark ? const Color(0xFF1E3A8A) : const Color(0xFFEFF6FF),
+                              color: isDark ? tagBg : const Color(0xFFEFF6FF),
                               borderRadius: BorderRadius.circular(8),
+                              border: isDark ? Border.all(color: borderColor) : null,
                             ),
                             child: Text(
                               'Branch: ${book.branch}',
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: isDark ? const Color(0xFF93C5FD) : const Color(0xFF2563EB),
+                                color: accent,
                               ),
                             ),
                           ),
@@ -717,11 +726,11 @@ class _BooksManagementScreenState extends State<BooksManagementScreen> {
   }
 
   Widget _buildStoryGridCardCompact(BuildContext context, StoryComicBook story, StoryComicProvider provider) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
-    final textColor = isDark ? Colors.white : const Color(0xFF1E293B);
-    final subTextColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+    final isDark = AppTheme.isDark(context);
+    final cardBg = AppTheme.cardSurface(context);
+    final cardBorder = AppTheme.borderSubtle(context);
+    final textColor = AppTheme.headingText(context);
+    final subTextColor = AppTheme.secondaryText(context);
 
     Widget coverWidget;
     if (story.coverImageBase64.isNotEmpty) {
@@ -750,13 +759,15 @@ class _BooksManagementScreenState extends State<BooksManagementScreen> {
         color: cardBg,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: cardBorder),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 8,
+                  offset: const Offset(0, 3),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

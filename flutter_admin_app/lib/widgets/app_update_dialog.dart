@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import '../config/app_constants.dart';
 import '../models/app_update_info.dart';
 import '../services/app_update_service.dart';
+import '../theme/app_theme.dart';
 
 class AppUpdateDialog extends StatefulWidget {
   final AppUpdateInfo? updateInfo;
@@ -201,22 +203,21 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> with WidgetsBindingOb
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isDark = AppTheme.isDark(context);
 
-    // Theme color specifications as requested:
-    // Light Theme: Box is White, "Update Now" button is Blue
-    // Dark Theme: Box is Gray, "Update Now" button is Black
-    final boxBg = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final titleColor = isDark ? Colors.white : const Color(0xFF0F172A);
-    final headerColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569);
-    final notesColor = isDark ? const Color(0xFFE2E8F0) : const Color(0xFF1E293B);
+    final boxBg = isDark ? AppConstants.darkCard : Colors.white;
+    final titleColor = AppTheme.headingText(context);
+    final headerColor = AppTheme.secondaryText(context);
+    final notesColor = isDark ? AppConstants.darkTextPrimary : const Color(0xFF1E293B);
 
-    final buttonBg = isDark ? const Color(0xFF000000) : const Color(0xFF2563EB);
-    final buttonTextColor = Colors.white;
-    final buttonBorder = isDark ? const BorderSide(color: Color(0xFF475569), width: 1.2) : BorderSide.none;
+    final buttonBg = isDark ? AppConstants.royalBlue : const Color(0xFF2563EB);
+    const buttonTextColor = Colors.white;
+    final buttonBorder = isDark
+        ? const BorderSide(color: AppConstants.darkBorder, width: 1.0)
+        : BorderSide.none;
 
-    final progressTrackColor = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
-    final progressIndicatorColor = isDark ? Colors.white : const Color(0xFF2563EB);
+    final progressTrackColor = isDark ? AppConstants.darkElevated : const Color(0xFFE2E8F0);
+    final progressIndicatorColor = isDark ? AppConstants.darkAccentBlue : const Color(0xFF2563EB);
 
     final rawNotes = widget.updateInfo?.releaseNotes.trim() ?? '';
     final notesText = rawNotes.isNotEmpty ? rawNotes : 'Fix known issues';
@@ -234,13 +235,16 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> with WidgetsBindingOb
             decoration: BoxDecoration(
               color: boxBg,
               borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                  color: isDark ? Colors.black.withOpacity(0.5) : const Color(0xFF0F172A).withOpacity(0.12),
-                  blurRadius: 28,
-                  offset: const Offset(0, 10),
-                ),
-              ],
+              border: isDark ? Border.all(color: AppConstants.darkBorder) : null,
+              boxShadow: isDark
+                  ? null
+                  : [
+                      BoxShadow(
+                        color: const Color(0xFF0F172A).withValues(alpha: 0.12),
+                        blurRadius: 28,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -267,13 +271,13 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> with WidgetsBindingOb
                         child: Container(
                           padding: const EdgeInsets.all(4),
                           decoration: BoxDecoration(
-                            color: isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9),
+                            color: isDark ? AppConstants.darkElevated : const Color(0xFFF1F5F9),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
                             Icons.close_rounded,
                             size: 18,
-                            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                            color: headerColor,
                           ),
                         ),
                       ),
@@ -346,15 +350,17 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> with WidgetsBindingOb
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFEF4444).withOpacity(0.12),
+                      color: AppTheme.errorBg(context),
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFFEF4444).withOpacity(0.3)),
+                      border: Border.all(
+                        color: AppTheme.errorText(context).withValues(alpha: 0.35),
+                      ),
                     ),
                     child: Text(
                       _errorMessage!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: Color(0xFFEF4444),
+                        color: AppTheme.errorText(context),
                         fontWeight: FontWeight.w500,
                       ),
                     ),

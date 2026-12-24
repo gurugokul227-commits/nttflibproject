@@ -4,6 +4,7 @@ import '../config/app_constants.dart';
 import '../models/admin_user.dart';
 import '../providers/auth_provider.dart';
 import '../providers/users_provider.dart';
+import '../theme/app_theme.dart';
 import '../widgets/custom_app_bar.dart';
 import '../widgets/custom_bottom_nav.dart';
 import '../widgets/custom_nav_drawer.dart';
@@ -15,6 +16,11 @@ class AdminDirectoryScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final usersProv = context.watch<UsersProvider>();
     final adminsList = usersProv.admins;
+    final headerBg = AppTheme.secondaryBg(context);
+    final subColor = AppTheme.secondaryText(context);
+    final textColor = AppTheme.headingText(context);
+    final accent = AppTheme.accentBlue(context);
+    final borderColor = AppTheme.borderSubtle(context);
 
     return Scaffold(
       appBar: const CustomAppBar(title: 'Admin Directory'),
@@ -24,7 +30,7 @@ class AdminDirectoryScreen extends StatelessWidget {
         children: [
           // Nav Tabs
           Container(
-            color: Colors.white,
+            color: headerBg,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
               children: [
@@ -39,16 +45,20 @@ class AdminDirectoryScreen extends StatelessWidget {
 
           // Search Box
           Container(
-            color: Colors.white,
+            decoration: BoxDecoration(
+              color: headerBg,
+              border: Border(bottom: BorderSide(color: borderColor)),
+            ),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: TextField(
               onChanged: (val) => usersProv.setSearchQuery(val),
+              style: TextStyle(color: textColor, fontSize: 14),
               decoration: InputDecoration(
                 hintText: 'Search administrator by name, email...',
-                prefixIcon: const Icon(Icons.search_rounded, color: AppConstants.textMuted),
+                prefixIcon: Icon(Icons.search_rounded, color: subColor),
                 suffixIcon: usersProv.searchQuery.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.clear_rounded, size: 18),
+                        icon: Icon(Icons.clear_rounded, size: 18, color: subColor),
                         onPressed: () => usersProv.setSearchQuery(''),
                       )
                     : null,
@@ -60,12 +70,12 @@ class AdminDirectoryScreen extends StatelessWidget {
           // Admins List
           Expanded(
             child: usersProv.isLoading
-                ? const Center(child: CircularProgressIndicator(color: AppConstants.royalBlue))
+                ? Center(child: CircularProgressIndicator(color: accent))
                 : adminsList.isEmpty
-                    ? const Center(
+                    ? Center(
                         child: Text(
                           'No administrators found',
-                          style: TextStyle(color: AppConstants.textMuted, fontSize: 14),
+                          style: TextStyle(color: subColor, fontSize: 14),
                         ),
                       )
                     : ListView.builder(
@@ -83,18 +93,25 @@ class AdminDirectoryScreen extends StatelessWidget {
   }
 
   Widget _buildNavTab(BuildContext context, String title, bool isSelected, VoidCallback onTap) {
+    final isDark = AppTheme.isDark(context);
+    final accent = AppTheme.accentBlue(context);
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected ? AppConstants.royalBlue : const Color(0xFFF1F5F9),
+          color: isSelected
+              ? accent
+              : (isDark ? AppConstants.darkElevated : const Color(0xFFF1F5F9)),
           borderRadius: BorderRadius.circular(20),
+          border: isDark && !isSelected
+              ? Border.all(color: AppConstants.darkBorder)
+              : null,
         ),
         child: Text(
           title,
           style: TextStyle(
-            color: isSelected ? Colors.white : AppConstants.textMain,
+            color: isSelected ? Colors.white : AppTheme.primaryText(context),
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
             fontSize: 12,
           ),
@@ -107,20 +124,27 @@ class AdminDirectoryScreen extends StatelessWidget {
     final auth = context.watch<AuthProvider>();
     final currentLoggedInEmail = (auth.currentAdmin?.email ?? '').trim().toLowerCase();
     final isCurrent = admin.email.trim().toLowerCase() == currentLoggedInEmail && currentLoggedInEmail.isNotEmpty;
+    final isDark = AppTheme.isDark(context);
+    final cardBg = AppTheme.cardSurface(context);
+    final borderColor = isDark ? AppConstants.darkBorder : const Color(0xFFE9EDF7);
+    final headingColor = AppTheme.headingText(context);
+    final subColor = AppTheme.secondaryText(context);
+    final accent = AppTheme.accentBlue(context);
+    final orange = AppTheme.accentOrange(context);
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 6),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE9EDF7)),
+        border: Border.all(color: borderColor),
       ),
       child: Row(
         children: [
           CircleAvatar(
             radius: 22,
-            backgroundColor: AppConstants.royalBlue,
+            backgroundColor: accent,
             backgroundImage: (admin.photoURL.isNotEmpty && admin.photoURL.startsWith('http'))
                 ? NetworkImage(admin.photoURL)
                 : null,
@@ -141,8 +165,8 @@ class AdminDirectoryScreen extends StatelessWidget {
                     Expanded(
                       child: Text(
                         admin.displayName,
-                        style: const TextStyle(
-                          color: AppConstants.textDark,
+                        style: TextStyle(
+                          color: headingColor,
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                         ),
@@ -153,13 +177,13 @@ class AdminDirectoryScreen extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                       decoration: BoxDecoration(
-                        color: AppConstants.accentOrange.withOpacity(0.12),
+                        color: orange.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         admin.branch,
-                        style: const TextStyle(
-                          color: AppConstants.accentOrange,
+                        style: TextStyle(
+                          color: orange,
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                         ),
@@ -170,7 +194,7 @@ class AdminDirectoryScreen extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   admin.email,
-                  style: const TextStyle(color: AppConstants.textMuted, fontSize: 12),
+                  style: TextStyle(color: subColor, fontSize: 12),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -178,12 +202,12 @@ class AdminDirectoryScreen extends StatelessWidget {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      const Icon(Icons.schedule_rounded, size: 12, color: AppConstants.textMuted),
+                      Icon(Icons.schedule_rounded, size: 12, color: subColor),
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
                           'Last login: ${admin.lastLogin}',
-                          style: const TextStyle(color: AppConstants.textMuted, fontSize: 11),
+                          style: TextStyle(color: subColor, fontSize: 11),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -196,7 +220,7 @@ class AdminDirectoryScreen extends StatelessWidget {
           ),
           if (isCurrent)
             IconButton(
-              icon: const Icon(Icons.visibility_outlined, color: AppConstants.royalBlue, size: 22),
+              icon: Icon(Icons.visibility_outlined, color: accent, size: 22),
               tooltip: 'Go to Sub Admin Directory',
               onPressed: () => Navigator.pushNamed(context, '/sub-admins'),
             ),

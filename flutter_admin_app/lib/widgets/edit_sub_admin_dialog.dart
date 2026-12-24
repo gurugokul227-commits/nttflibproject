@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/sub_admin_user.dart';
 import '../providers/users_provider.dart';
+import '../theme/app_theme.dart';
 
 class EditSubAdminDialog extends StatefulWidget {
   final SubAdminUser subAdmin;
@@ -133,9 +134,47 @@ class _EditSubAdminDialogState extends State<EditSubAdminDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppTheme.isDark(context);
+    final dialogBg = AppTheme.cardSurface(context);
+    final elevatedBg = AppTheme.elevatedSurface(context);
+    final fieldBg = AppTheme.secondaryBg(context);
+    final headingColor = AppTheme.headingText(context);
+    final subColor = AppTheme.secondaryText(context);
+    final borderColor = AppTheme.borderSubtle(context);
+    final accent = AppTheme.accentBlue(context);
+
+    InputDecoration dialogInputDecoration({
+      required String hint,
+      Widget? suffixIcon,
+    }) {
+      return InputDecoration(
+        filled: true,
+        fillColor: fieldBg,
+        hintText: hint,
+        hintStyle: TextStyle(color: subColor, fontSize: 13),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        suffixIcon: suffixIcon,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: borderColor),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: borderColor),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: accent, width: 1.6),
+        ),
+      );
+    }
+
     return Dialog(
-      backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      backgroundColor: dialogBg,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: isDark ? BorderSide(color: borderColor) : BorderSide.none,
+      ),
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 540),
@@ -150,20 +189,20 @@ class _EditSubAdminDialogState extends State<EditSubAdminDialog> {
                 // 1. Header (Icon + Title + Close Button)
                 Row(
                   children: [
-                    const Icon(Icons.person_outline_rounded, color: Color(0xFF2563EB), size: 24),
+                    Icon(Icons.person_outline_rounded, color: accent, size: 24),
                     const SizedBox(width: 10),
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Edit Sub Admin',
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF2563EB),
+                          color: accent,
                         ),
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close, color: Color(0xFF94A3B8), size: 20),
+                      icon: Icon(Icons.close, color: subColor, size: 20),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                       onPressed: () => Navigator.pop(context),
@@ -171,27 +210,29 @@ class _EditSubAdminDialogState extends State<EditSubAdminDialog> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                const Divider(height: 1, color: Color(0xFFE2E8F0)),
+                Divider(height: 1, color: borderColor),
                 const SizedBox(height: 16),
 
                 // 2. Blue Info Banner
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
+                    color: isDark ? elevatedBg : const Color(0xFFEFF6FF),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFBFDBFE)),
+                    border: Border.all(
+                      color: isDark ? borderColor : const Color(0xFFBFDBFE),
+                    ),
                   ),
-                  child: const Row(
+                  child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.info_rounded, color: Color(0xFF1D4ED8), size: 18),
-                      SizedBox(width: 10),
+                      Icon(Icons.info_rounded, color: accent, size: 18),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           'Update credentials when a Sub-Admin resigns or a new faculty member takes charge of this department.',
                           style: TextStyle(
-                            color: Color(0xFF1E40AF),
+                            color: isDark ? headingColor : const Color(0xFF1E40AF),
                             fontSize: 12,
                             height: 1.4,
                             fontWeight: FontWeight.w500,
@@ -204,77 +245,56 @@ class _EditSubAdminDialogState extends State<EditSubAdminDialog> {
                 const SizedBox(height: 18),
 
                 // Full Name
-                const Text(
+                Text(
                   'Full Name:',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF1E293B)),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: headingColor),
                 ),
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _nameController,
+                  style: TextStyle(color: headingColor, fontSize: 14),
                   validator: (v) => v == null || v.trim().isEmpty ? 'Please enter full name' : null,
-                  decoration: InputDecoration(
-                    hintText: 'Enter Full Name',
-                    hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                    ),
-                  ),
+                  decoration: dialogInputDecoration(hint: 'Enter Full Name'),
                 ),
                 const SizedBox(height: 16),
 
                 // Username
-                const Text(
+                Text(
                   'Username:',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF1E293B)),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: headingColor),
                 ),
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _usernameController,
+                  style: TextStyle(color: headingColor, fontSize: 14),
                   validator: (v) => v == null || v.trim().isEmpty ? 'Please enter username' : null,
-                  decoration: InputDecoration(
-                    hintText: 'e.g. subadmin_name',
-                    hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                    ),
-                  ),
+                  decoration: dialogInputDecoration(hint: 'e.g. subadmin_name'),
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'Username identifier for login',
-                  style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                  style: TextStyle(fontSize: 11, color: subColor),
                 ),
                 const SizedBox(height: 16),
 
                 // User Email (@nttf.co.in only)
                 RichText(
-                  text: const TextSpan(
+                  text: TextSpan(
                     text: 'User Email (',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF1E293B)),
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: headingColor),
                     children: [
                       TextSpan(
                         text: '@nttf.co.in only',
-                        style: TextStyle(color: Color(0xFF2563EB), fontWeight: FontWeight.bold),
+                        style: TextStyle(color: accent, fontWeight: FontWeight.bold),
                       ),
-                      TextSpan(text: '):'),
+                      const TextSpan(text: '):'),
                     ],
                   ),
                 ),
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _emailController,
+                  style: TextStyle(color: headingColor, fontSize: 14),
                   validator: (v) {
                     if (v == null || v.trim().isEmpty) return 'Please enter email';
                     if (!v.trim().toLowerCase().endsWith('@nttf.co.in')) {
@@ -282,29 +302,17 @@ class _EditSubAdminDialogState extends State<EditSubAdminDialog> {
                     }
                     return null;
                   },
-                  decoration: InputDecoration(
-                    hintText: 'e.g. subadmin_name@nttf.co.in',
-                    hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                    ),
-                  ),
+                  decoration: dialogInputDecoration(hint: 'e.g. subadmin_name@nttf.co.in'),
                 ),
                 const SizedBox(height: 4),
                 RichText(
-                  text: const TextSpan(
+                  text: TextSpan(
                     text: 'Must end with ',
-                    style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                    style: TextStyle(fontSize: 11, color: subColor),
                     children: [
                       TextSpan(
                         text: '@nttf.co.in',
-                        style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+                        style: TextStyle(fontWeight: FontWeight.bold, color: headingColor),
                       ),
                     ],
                   ),
@@ -312,31 +320,22 @@ class _EditSubAdminDialogState extends State<EditSubAdminDialog> {
                 const SizedBox(height: 16),
 
                 // Assigned Course / Department
-                const Text(
+                Text(
                   'Assigned Course / Department:',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF1E293B)),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: headingColor),
                 ),
                 const SizedBox(height: 6),
                 DropdownButtonFormField<String>(
                   value: _selectedCourse,
+                  dropdownColor: elevatedBg,
                   isExpanded: true,
-                  decoration: InputDecoration(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                    ),
-                  ),
+                  decoration: dialogInputDecoration(hint: 'Choose course'),
                   items: _courseOptions.map((c) {
                     return DropdownMenuItem<String>(
                       value: c,
                       child: Text(
                         c,
-                        style: const TextStyle(fontSize: 13, color: Color(0xFF1E293B)),
+                        style: TextStyle(fontSize: 13, color: headingColor),
                         overflow: TextOverflow.ellipsis,
                       ),
                     );
@@ -348,44 +347,35 @@ class _EditSubAdminDialogState extends State<EditSubAdminDialog> {
                 const SizedBox(height: 16),
 
                 // Login Password
-                const Text(
+                Text(
                   'Login Password:',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF1E293B)),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: headingColor),
                 ),
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _passwordController,
+                  style: TextStyle(color: headingColor, fontSize: 14),
                   obscureText: _obscurePassword,
                   validator: (v) => v == null || v.trim().isEmpty ? 'Please enter a password' : null,
-                  decoration: InputDecoration(
-                    hintText: 'Enter Password',
-                    hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: dialogInputDecoration(
+                    hint: 'Enter Password',
                     suffixIcon: IconButton(
                       icon: Icon(
                         _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                        color: const Color(0xFF64748B),
+                        color: subColor,
                         size: 20,
                       ),
                       onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                     ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                    ),
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'This password will be used for logging into the Sub Admin portal.',
-                  style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                  style: TextStyle(fontSize: 11, color: subColor),
                 ),
                 const SizedBox(height: 24),
-                const Divider(height: 1, color: Color(0xFFE2E8F0)),
+                Divider(height: 1, color: borderColor),
                 const SizedBox(height: 16),
 
                 // Buttons: [ Cancel ]   [ 💾 Save Changes ]
@@ -395,14 +385,14 @@ class _EditSubAdminDialogState extends State<EditSubAdminDialog> {
                     OutlinedButton(
                       onPressed: () => Navigator.pop(context),
                       style: OutlinedButton.styleFrom(
-                        backgroundColor: const Color(0xFFF8FAFC),
-                        side: const BorderSide(color: Color(0xFFCBD5E1)),
+                        backgroundColor: elevatedBg,
+                        side: BorderSide(color: borderColor),
                         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
-                      child: const Text(
+                      child: Text(
                         'Cancel',
-                        style: TextStyle(color: Color(0xFF475569), fontWeight: FontWeight.w600, fontSize: 13),
+                        style: TextStyle(color: subColor, fontWeight: FontWeight.w600, fontSize: 13),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -420,7 +410,7 @@ class _EditSubAdminDialogState extends State<EditSubAdminDialog> {
                         style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF2563EB),
+                        backgroundColor: accent,
                         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),

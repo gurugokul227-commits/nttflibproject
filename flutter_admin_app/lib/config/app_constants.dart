@@ -21,6 +21,23 @@ class AppConstants {
   static const Color statusPurple = Color(0xFF7000FF);
   static const Color statusCyan = Color(0xFF00D3E0);
 
+  // Professional Dark Theme Palette
+  static const Color darkBgMain = Color(0xFF0B0F14);
+  static const Color darkBgSecondary = Color(0xFF111820);
+  static const Color darkCard = Color(0xFF171F29);
+  static const Color darkElevated = Color(0xFF1D2733);
+  static const Color darkTextPrimary = Color(0xFFF1F5F9);
+  static const Color darkTextSecondary = Color(0xFFA7B2C0);
+  static const Color darkBorder = Color(0xFF2A3542);
+  static const Color darkAccentBlue = Color(0xFF3B82F6);
+  static const Color darkAccentOrange = Color(0xFFFB923C);
+  static const Color darkSuccess = Color(0xFF34D399);
+  static const Color darkSuccessBg = Color(0xFF102A20);
+  static const Color darkWarning = Color(0xFFFBBF24);
+  static const Color darkWarningBg = Color(0xFF2A210F);
+  static const Color darkError = Color(0xFFF87171);
+  static const Color darkErrorBg = Color(0xFF2D161B);
+
   // Default Branch
   static const String defaultBranch = 'BTC';
 

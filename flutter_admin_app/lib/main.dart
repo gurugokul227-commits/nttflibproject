@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'config/app_constants.dart';
 import 'config/firebase_config.dart';
@@ -43,6 +44,7 @@ import 'screens/settings_screen.dart';
 import 'screens/library_ai_assistant_screen.dart';
 import 'screens/app_lock_screen.dart';
 import 'screens/app_update_screen.dart';
+import 'services/app_lock_controller.dart';
 import 'services/notification_service.dart';
 
 void main() async {
@@ -70,11 +72,59 @@ void main() async {
     await PwaService.instance.initialize();
   }
 
-  runApp(const NTTFBookSphereAdminApp());
+  // Load saved appearance preference synchronously before first frame
+  String savedThemeSetting = 'Light';
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    savedThemeSetting = prefs.getString('admin_appearance_theme') ?? 'Light';
+  } catch (_) {}
+
+  runApp(NTTFBookSphereAdminApp(initialThemeSetting: savedThemeSetting));
 }
 
-class NTTFBookSphereAdminApp extends StatelessWidget {
-  const NTTFBookSphereAdminApp({super.key});
+class NTTFBookSphereAdminApp extends StatefulWidget {
+  final String? initialThemeSetting;
+
+  const NTTFBookSphereAdminApp({super.key, this.initialThemeSetting});
+
+  @override
+  State<NTTFBookSphereAdminApp> createState() => _NTTFBookSphereAdminAppState();
+}
+
+class _NTTFBookSphereAdminAppState extends State<NTTFBookSphereAdminApp>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
+      AppLockController.instance.onAppPaused();
+    } else if (state == AppLifecycleState.resumed) {
+      AppLockController.instance.handleAppResumed(
+        lockScreenBuilder: (ctx) => AppLockScreen(
+          isResumeLock: true,
+          onUnlocked: () {
+            final nav = AppLockController.instance.navigatorKey.currentState;
+            if (nav != null && nav.canPop()) {
+              nav.pop();
+            } else {
+              Navigator.pushReplacementNamed(ctx, '/dashboard');
+            }
+          },
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -87,20 +137,42 @@ class NTTFBookSphereAdminApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => UsersProvider()),
         ChangeNotifierProvider(create: (_) => MasterFilesProvider()),
         ChangeNotifierProvider(create: (_) => AiAssistantProvider()),
-        ChangeNotifierProvider(create: (_) => ThemeProvider()),
+        ChangeNotifierProvider(
+          create: (_) => ThemeProvider(initialSetting: widget.initialThemeSetting),
+        ),
         ChangeNotifierProvider(create: (_) => LanguageProvider()),
       ],
       child: Consumer<ThemeProvider>(
         builder: (context, themeProv, child) {
           return MaterialApp(
+            navigatorKey: AppLockController.instance.navigatorKey,
             title: AppConstants.appName,
             debugShowCheckedModeBanner: false,
             theme: AppTheme.lightTheme,
             darkTheme: AppTheme.darkTheme,
             themeMode: themeProv.themeMode,
             builder: (context, child) {
-              return PwaStatusOverlay(
-                child: child ?? const SizedBox.shrink(),
+              final isDark = Theme.of(context).brightness == Brightness.dark;
+              final overlayStyle = isDark
+                  ? const SystemUiOverlayStyle(
+                      statusBarColor: Colors.transparent,
+                      statusBarIconBrightness: Brightness.light,
+                      statusBarBrightness: Brightness.dark,
+                      systemNavigationBarColor: AppConstants.darkBgMain,
+                      systemNavigationBarIconBrightness: Brightness.light,
+                    )
+                  : const SystemUiOverlayStyle(
+                      statusBarColor: Colors.transparent,
+                      statusBarIconBrightness: Brightness.dark,
+                      statusBarBrightness: Brightness.light,
+                      systemNavigationBarColor: Colors.white,
+                      systemNavigationBarIconBrightness: Brightness.dark,
+                    );
+              return AnnotatedRegion<SystemUiOverlayStyle>(
+                value: overlayStyle,
+                child: PwaStatusOverlay(
+                  child: child ?? const SizedBox.shrink(),
+                ),
               );
             },
             initialRoute: '/splash',

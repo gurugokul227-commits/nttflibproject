@@ -9,6 +9,7 @@ import '../models/notification_item.dart';
 import '../providers/books_provider.dart';
 import '../services/firestore_service.dart';
 import '../services/notification_service.dart';
+import '../theme/app_theme.dart';
 import '../widgets/custom_app_bar.dart';
 import '../widgets/custom_bottom_nav.dart';
 import '../widgets/custom_nav_drawer.dart';
@@ -259,22 +260,26 @@ class _DueBooksScreenState extends State<DueBooksScreen> {
 
   Widget _buildFilterChip(String label, bool isDark) {
     final isSelected = _filter == label;
+    final accent = AppTheme.accentBlue(context);
     return GestureDetector(
       onTap: () => setState(() => _filter = label),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         decoration: BoxDecoration(
           color: isSelected
-              ? const Color(0xFF2563EB)
-              : (isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9)),
+              ? accent
+              : (isDark ? AppTheme.elevatedSurface(context) : const Color(0xFFF1F5F9)),
           borderRadius: BorderRadius.circular(20),
+          border: isDark && !isSelected
+              ? Border.all(color: AppTheme.borderSubtle(context))
+              : null,
         ),
         child: Text(
           label,
           style: TextStyle(
             fontSize: 12,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-            color: isSelected ? Colors.white : (isDark ? Colors.white70 : const Color(0xFF64748B)),
+            color: isSelected ? Colors.white : AppTheme.secondaryText(context),
           ),
         ),
       ),
@@ -287,12 +292,12 @@ class _DueBooksScreenState extends State<DueBooksScreen> {
     final today = DateTime(now.year, now.month, now.day);
     final allBooks = context.watch<BooksProvider>().books;
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0B132B) : const Color(0xFFF8FAFC);
-    final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
-    final textColor = isDark ? Colors.white : const Color(0xFF1E293B);
-    final subTextColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+    final isDark = AppTheme.isDark(context);
+    final bgColor = AppTheme.scaffoldBg(context);
+    final cardBg = AppTheme.cardSurface(context);
+    final cardBorder = AppTheme.borderSubtle(context);
+    final textColor = AppTheme.headingText(context);
+    final subTextColor = AppTheme.secondaryText(context);
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -310,8 +315,9 @@ class _DueBooksScreenState extends State<DueBooksScreen> {
                 // Search Input
                 Container(
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
+                    color: isDark ? AppTheme.secondaryBg(context) : const Color(0xFFF1F5F9),
                     borderRadius: BorderRadius.circular(12),
+                    border: isDark ? Border.all(color: cardBorder) : null,
                   ),
                   child: TextField(
                     controller: _searchController,
@@ -450,15 +456,19 @@ class _DueBooksScreenState extends State<DueBooksScreen> {
                         color: cardBg,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color: isOverdue ? const Color(0xFFEF4444).withValues(alpha: 0.3) : cardBorder,
+                          color: isOverdue
+                              ? AppTheme.errorText(context).withValues(alpha: 0.4)
+                              : cardBorder,
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.02),
-                            blurRadius: 10,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
+                        boxShadow: isDark
+                            ? null
+                            : [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.02),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
                       ),
                       padding: const EdgeInsets.all(16),
                       child: Column(
@@ -497,7 +507,9 @@ class _DueBooksScreenState extends State<DueBooksScreen> {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                 decoration: BoxDecoration(
-                                  color: isOverdue ? const Color(0xFFFEE2E2) : const Color(0xFFFEF3C7),
+                                  color: isOverdue
+                                      ? AppTheme.errorBg(context)
+                                      : AppTheme.warningBg(context),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
@@ -505,7 +517,9 @@ class _DueBooksScreenState extends State<DueBooksScreen> {
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
-                                    color: isOverdue ? const Color(0xFFDC2626) : const Color(0xFFD97706),
+                                    color: isOverdue
+                                        ? AppTheme.errorText(context)
+                                        : AppTheme.warningText(context),
                                   ),
                                 ),
                               ),
@@ -535,7 +549,7 @@ class _DueBooksScreenState extends State<DueBooksScreen> {
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
-                                  color: isOverdue ? const Color(0xFFDC2626) : subTextColor,
+                                  color: isOverdue ? AppTheme.errorText(context) : subTextColor,
                                 ),
                               ),
                             ],

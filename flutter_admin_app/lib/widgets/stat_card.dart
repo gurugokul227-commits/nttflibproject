@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../config/app_constants.dart';
+import '../theme/app_theme.dart';
 
 class StatCard extends StatelessWidget {
   final String title;
@@ -20,11 +22,11 @@ class StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9);
-    final textColor = isDark ? Colors.white : const Color(0xFF1E293B);
-    final subTextColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+    final isDark = AppTheme.isDark(context);
+    final cardBg = isDark ? AppConstants.darkCard : Colors.white;
+    final cardBorder = isDark ? AppConstants.darkBorder : const Color(0xFFF1F5F9);
+    final textColor = isDark ? AppConstants.darkTextPrimary : const Color(0xFF1E293B);
+    final subTextColor = isDark ? AppConstants.darkTextSecondary : const Color(0xFF64748B);
 
     return InkWell(
       onTap: onTap,
@@ -34,14 +36,16 @@ class StatCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: cardBorder, width: 1.2),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.02),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
-            ),
-          ],
+          border: Border.all(color: cardBorder, width: 1.0),
+          boxShadow: isDark
+              ? null
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.02),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -51,7 +55,7 @@ class StatCard extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: iconColor.withValues(alpha: isDark ? 0.22 : 0.12),
+                color: iconColor.withValues(alpha: isDark ? 0.16 : 0.12),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(icon, color: iconColor, size: 22),

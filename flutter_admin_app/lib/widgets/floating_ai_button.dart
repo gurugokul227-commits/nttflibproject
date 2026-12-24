@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/ai_assistant_provider.dart';
+import '../theme/app_theme.dart';
 
 class FloatingAiButton extends StatelessWidget {
   const FloatingAiButton({super.key});
@@ -9,13 +10,14 @@ class FloatingAiButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final aiProvider = context.watch<AiAssistantProvider>();
     final isOnline = aiProvider.isOnline;
+    final isDark = AppTheme.isDark(context);
 
     return FloatingActionButton(
       onPressed: () {
         Navigator.pushNamed(context, '/ai-assistant');
       },
-      backgroundColor: const Color(0xFF2563EB),
-      elevation: 6,
+      backgroundColor: AppTheme.accentBlue(context),
+      elevation: isDark ? 2 : 6,
       shape: const CircleBorder(),
       child: Stack(
         alignment: Alignment.center,
@@ -32,7 +34,10 @@ class FloatingAiButton extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: const Color(0xFF10B981),
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 1.5),
+                  border: Border.all(
+                    color: AppTheme.cardSurface(context),
+                    width: 1.5,
+                  ),
                 ),
               ),
             ),

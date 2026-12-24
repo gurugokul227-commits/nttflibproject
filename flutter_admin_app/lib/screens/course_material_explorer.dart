@@ -6,6 +6,7 @@ import '../config/app_constants.dart';
 import '../models/master_file.dart';
 import '../providers/auth_provider.dart';
 import '../providers/master_files_provider.dart';
+import '../theme/app_theme.dart';
 import '../widgets/confirm_dialog.dart';
 import 'pdf_preview_screen.dart';
 
@@ -121,6 +122,11 @@ class _CourseMaterialExplorerState extends State<CourseMaterialExplorer> {
   Widget build(BuildContext context) {
     final prov = context.watch<MasterFilesProvider>();
     final filesList = prov.files;
+    final headerBg = AppTheme.secondaryBg(context);
+    final headingColor = AppTheme.headingText(context);
+    final subColor = AppTheme.secondaryText(context);
+    final borderColor = AppTheme.borderSubtle(context);
+    final accent = AppTheme.accentBlue(context);
 
     final semA = (_selectedYear - 1) * 2 + 1;
     final semB = semA + 1;
@@ -136,7 +142,7 @@ class _CourseMaterialExplorerState extends State<CourseMaterialExplorer> {
             ),
             Text(
               widget.courseTitle,
-              style: const TextStyle(fontSize: 11, color: AppConstants.textMuted),
+              style: TextStyle(fontSize: 11, color: subColor),
             ),
           ],
         ),
@@ -161,15 +167,15 @@ class _CourseMaterialExplorerState extends State<CourseMaterialExplorer> {
           // Year Selection Row
           Container(
             width: double.infinity,
-            color: Colors.white,
+            color: headerBg,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  const Text(
+                  Text(
                     'Academic Year:',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppConstants.textDark),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: headingColor),
                   ),
                   const SizedBox(width: 12),
                   _buildYearChip(1, 'Year 1'),
@@ -184,7 +190,7 @@ class _CourseMaterialExplorerState extends State<CourseMaterialExplorer> {
 
           // Semester Tab Bar
           Container(
-            color: Colors.white,
+            color: headerBg,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             child: Row(
               children: [
@@ -197,38 +203,39 @@ class _CourseMaterialExplorerState extends State<CourseMaterialExplorer> {
 
           // Search Box
           Container(
-            color: Colors.white,
+            color: headerBg,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: TextField(
               onChanged: (val) => prov.setSearchQuery(val),
+              style: TextStyle(color: headingColor, fontSize: 14),
               decoration: InputDecoration(
                 hintText: 'Search files in Sem $_selectedSemester...',
-                prefixIcon: const Icon(Icons.search_rounded, color: AppConstants.textMuted, size: 20),
+                prefixIcon: Icon(Icons.search_rounded, color: subColor, size: 20),
                 contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
               ),
             ),
           ),
-          const Divider(height: 1),
+          Divider(height: 1, color: borderColor),
 
           // Files List
           Expanded(
             child: prov.isLoading
-                ? const Center(child: CircularProgressIndicator(color: AppConstants.royalBlue))
+                ? Center(child: CircularProgressIndicator(color: accent))
                 : filesList.isEmpty
                     ? Center(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.folder_open_rounded, size: 54, color: AppConstants.textMuted.withOpacity(0.5)),
+                            Icon(Icons.folder_open_rounded, size: 54, color: subColor.withValues(alpha: 0.5)),
                             const SizedBox(height: 12),
                             Text(
                               'No files in Year $_selectedYear, Semester $_selectedSemester',
-                              style: const TextStyle(color: AppConstants.textDark, fontSize: 15, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: headingColor, fontSize: 15, fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(height: 4),
-                            const Text(
+                            Text(
                               'Tap "+ Upload Files" to add PDFs, PPTs, or Word docs',
-                              style: TextStyle(color: AppConstants.textMuted, fontSize: 12),
+                              style: TextStyle(color: subColor, fontSize: 12),
                             ),
                           ],
                         ),
@@ -249,18 +256,24 @@ class _CourseMaterialExplorerState extends State<CourseMaterialExplorer> {
 
   Widget _buildYearChip(int year, String label) {
     final isSelected = _selectedYear == year;
+    final isDark = AppTheme.isDark(context);
     return GestureDetector(
       onTap: () => _onYearChanged(year),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected ? widget.themeColor : const Color(0xFFF1F5F9),
+          color: isSelected
+              ? widget.themeColor
+              : (isDark ? AppConstants.darkElevated : const Color(0xFFF1F5F9)),
           borderRadius: BorderRadius.circular(16),
+          border: isDark && !isSelected
+              ? Border.all(color: AppConstants.darkBorder)
+              : null,
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: isSelected ? Colors.white : AppConstants.textMain,
+            color: isSelected ? Colors.white : AppTheme.primaryText(context),
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
             fontSize: 12,
           ),
@@ -277,17 +290,17 @@ class _CourseMaterialExplorerState extends State<CourseMaterialExplorer> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(
-            color: isSelected ? widget.themeColor.withOpacity(0.12) : Colors.transparent,
+            color: isSelected ? widget.themeColor.withValues(alpha: 0.14) : Colors.transparent,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: isSelected ? widget.themeColor : const Color(0xFFE2E8F0),
+              color: isSelected ? widget.themeColor : AppTheme.borderSubtle(context),
             ),
           ),
           child: Text(
             label,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: isSelected ? widget.themeColor : AppConstants.textMain,
+              color: isSelected ? widget.themeColor : AppTheme.primaryText(context),
               fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
               fontSize: 12,
             ),
@@ -299,37 +312,44 @@ class _CourseMaterialExplorerState extends State<CourseMaterialExplorer> {
 
   Widget _buildFileItem(BuildContext context, MasterFile material, MasterFilesProvider prov) {
     IconData iconData = Icons.insert_drive_file_rounded;
-    Color iconColor = AppConstants.royalBlue;
+    Color iconColor = AppTheme.accentBlue(context);
     final lowerName = material.fileName.toLowerCase();
 
     if (lowerName.endsWith('.pdf')) {
       iconData = Icons.picture_as_pdf_rounded;
-      iconColor = AppConstants.statusRed;
+      iconColor = AppTheme.errorText(context);
     } else if (lowerName.endsWith('.ppt') || lowerName.endsWith('.pptx')) {
       iconData = Icons.slideshow_rounded;
-      iconColor = AppConstants.accentOrange;
+      iconColor = AppTheme.accentOrange(context);
     } else if (lowerName.endsWith('.xls') || lowerName.endsWith('.xlsx')) {
       iconData = Icons.table_chart_rounded;
-      iconColor = AppConstants.statusGreen;
+      iconColor = AppTheme.successText(context);
     } else if (lowerName.endsWith('.doc') || lowerName.endsWith('.docx')) {
       iconData = Icons.description_rounded;
-      iconColor = AppConstants.royalBlue;
+      iconColor = AppTheme.accentBlue(context);
     }
+
+    final isDark = AppTheme.isDark(context);
+    final cardBg = AppTheme.cardSurface(context);
+    final borderColor = isDark ? AppConstants.darkBorder : const Color(0xFFE9EDF7);
+    final headingColor = AppTheme.headingText(context);
+    final subColor = AppTheme.secondaryText(context);
+    final accent = AppTheme.accentBlue(context);
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 5),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cardBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE9EDF7)),
+        border: Border.all(color: borderColor),
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: iconColor.withOpacity(0.12),
+              color: iconColor.withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(iconData, color: iconColor, size: 24),
@@ -341,8 +361,8 @@ class _CourseMaterialExplorerState extends State<CourseMaterialExplorer> {
               children: [
                 Text(
                   material.fileName,
-                  style: const TextStyle(
-                    color: AppConstants.textDark,
+                  style: TextStyle(
+                    color: headingColor,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
@@ -352,13 +372,13 @@ class _CourseMaterialExplorerState extends State<CourseMaterialExplorer> {
                 const SizedBox(height: 3),
                 Text(
                   'Year ${material.yearNum} • Sem ${material.semesterNum}',
-                  style: const TextStyle(color: AppConstants.textMuted, fontSize: 11),
+                  style: TextStyle(color: subColor, fontSize: 11),
                 ),
               ],
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.visibility_rounded, color: AppConstants.royalBlue, size: 20),
+            icon: Icon(Icons.visibility_rounded, color: accent, size: 20),
             tooltip: 'Preview Document',
             onPressed: () {
               if (lowerName.endsWith('.pdf')) {

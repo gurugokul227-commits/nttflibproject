@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import '../config/app_constants.dart';
 import '../models/app_update_info.dart';
+import '../theme/app_theme.dart';
 import '../widgets/app_update_dialog.dart';
 
 class AppUpdateScreen extends StatelessWidget {
@@ -14,10 +16,10 @@ class AppUpdateScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isDark = AppTheme.isDark(context);
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
+      backgroundColor: isDark ? AppConstants.darkBgMain : const Color(0xFFF8FAFC),
       body: SafeArea(
         child: Center(
           child: AppUpdateDialog(

@@ -8,6 +8,7 @@ import '../config/app_constants.dart';
 import '../models/story_comic_book.dart';
 import '../providers/auth_provider.dart';
 import '../providers/story_comic_provider.dart';
+import '../theme/app_theme.dart';
 import '../widgets/custom_app_bar.dart';
 import '../widgets/custom_bottom_nav.dart';
 import '../widgets/custom_nav_drawer.dart';
@@ -22,12 +23,12 @@ class StoryComicScreen extends StatelessWidget {
     final storyProvider = context.watch<StoryComicProvider>();
     final storiesList = storyProvider.stories;
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0B132B) : const Color(0xFFF8FAFC);
-    final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
-    final textColor = isDark ? Colors.white : const Color(0xFF1E293B);
-    final subTextColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+    final isDark = AppTheme.isDark(context);
+    final bgColor = AppTheme.scaffoldBg(context);
+    final cardBg = AppTheme.cardSurface(context);
+    final cardBorder = AppTheme.borderSubtle(context);
+    final textColor = AppTheme.headingText(context);
+    final subTextColor = AppTheme.secondaryText(context);
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -80,7 +81,7 @@ class StoryComicScreen extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF0F172A) : const Color(0xFFEFF6FF),
+                        color: isDark ? AppConstants.darkBgSecondary : const Color(0xFFEFF6FF),
                         borderRadius: BorderRadius.circular(24),
                         border: Border.all(color: cardBorder),
                       ),
@@ -88,6 +89,7 @@ class StoryComicScreen extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           _buildSegmentPill(
+                            context: context,
                             label: 'Books',
                             isSelected: storyProvider.selectedCategory != 'Comic Book',
                             onTap: () => storyProvider.setCategory('Story Book'),
@@ -95,6 +97,7 @@ class StoryComicScreen extends StatelessWidget {
                           ),
                           const SizedBox(width: 4),
                           _buildSegmentPill(
+                            context: context,
                             label: 'Comic',
                             isSelected: storyProvider.selectedCategory == 'Comic Book',
                             onTap: () => storyProvider.setCategory('Comic Book'),
@@ -123,16 +126,16 @@ class StoryComicScreen extends StatelessWidget {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.auto_stories_outlined, size: 54, color: AppConstants.textMuted.withValues(alpha: 0.5)),
+                            Icon(Icons.auto_stories_outlined, size: 54, color: subTextColor.withValues(alpha: 0.5)),
                             const SizedBox(height: 12),
-                            const Text(
+                            Text(
                               'No story or comic books found',
-                              style: TextStyle(color: AppConstants.textDark, fontSize: 16, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: textColor, fontSize: 16, fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(height: 4),
-                            const Text(
+                            Text(
                               'Tap "+ Add Story" to upload a PDF comic',
-                              style: TextStyle(color: AppConstants.textMuted, fontSize: 13),
+                              style: TextStyle(color: subTextColor, fontSize: 13),
                             ),
                           ],
                         ),
@@ -163,20 +166,22 @@ class StoryComicScreen extends StatelessWidget {
   }
 
   Widget _buildSegmentPill({
+    required BuildContext context,
     required String label,
     required bool isSelected,
     required VoidCallback onTap,
     required bool isDark,
   }) {
+    final accent = AppTheme.accentBlue(context);
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF2563EB) : Colors.transparent,
+          color: isSelected ? accent : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
-          boxShadow: isSelected
+          boxShadow: isSelected && !isDark
               ? [
                   BoxShadow(
                     color: const Color(0xFF2563EB).withValues(alpha: 0.3),
@@ -189,7 +194,7 @@ class StoryComicScreen extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            color: isSelected ? Colors.white : (isDark ? const Color(0xFFCBD5E1) : const Color(0xFF475569)),
+            color: isSelected ? Colors.white : (isDark ? AppConstants.darkTextSecondary : const Color(0xFF475569)),
             fontSize: 13,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
           ),
@@ -199,11 +204,11 @@ class StoryComicScreen extends StatelessWidget {
   }
 
   Widget _buildStoryGridCard(BuildContext context, StoryComicBook story, StoryComicProvider provider) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
-    final textColor = isDark ? Colors.white : AppConstants.textDark;
-    final subTextColor = isDark ? const Color(0xFF94A3B8) : AppConstants.textMuted;
+    final isDark = AppTheme.isDark(context);
+    final cardBg = AppTheme.cardSurface(context);
+    final cardBorder = AppTheme.borderSubtle(context);
+    final textColor = AppTheme.headingText(context);
+    final subTextColor = AppTheme.secondaryText(context);
 
     Widget coverWidget;
     if (story.coverImageBase64.isNotEmpty) {
@@ -232,13 +237,15 @@ class StoryComicScreen extends StatelessWidget {
         color: cardBg,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: cardBorder),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 8,
+                  offset: const Offset(0, 3),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -503,12 +510,16 @@ class _AddStoryBottomSheetState extends State<AddStoryBottomSheet> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
+                  Text(
                     'Add Story or Comic Book',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17, color: AppConstants.textDark),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 17,
+                      color: AppTheme.headingText(context),
+                    ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close),
+                    icon: Icon(Icons.close, color: AppTheme.secondaryText(context)),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
@@ -518,6 +529,7 @@ class _AddStoryBottomSheetState extends State<AddStoryBottomSheet> {
               // Title
               TextFormField(
                 controller: _titleController,
+                style: TextStyle(color: AppTheme.headingText(context), fontSize: 14),
                 decoration: const InputDecoration(
                   labelText: 'Title *',
                   hintText: 'Enter comic or story title',
@@ -529,6 +541,7 @@ class _AddStoryBottomSheetState extends State<AddStoryBottomSheet> {
               // Category Selector
               DropdownButtonFormField<String>(
                 value: _category,
+                dropdownColor: AppTheme.elevatedSurface(context),
                 decoration: const InputDecoration(labelText: 'Category *'),
                 items: const [
                   DropdownMenuItem(value: 'Story Book', child: Text('Story Book')),

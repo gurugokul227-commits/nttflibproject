@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../config/app_constants.dart';
 import '../providers/ai_assistant_provider.dart';
+import '../theme/app_theme.dart';
 import '../widgets/custom_nav_drawer.dart';
 
 class LibraryAiAssistantScreen extends StatefulWidget {
@@ -62,6 +63,14 @@ class _LibraryAiAssistantScreenState extends State<LibraryAiAssistantScreen> {
   Widget build(BuildContext context) {
     final aiProv = context.watch<AiAssistantProvider>();
     final messages = aiProv.messages;
+    final isDark = AppTheme.isDark(context);
+    final headerBg = AppTheme.secondaryBg(context);
+    final cardBg = AppTheme.cardSurface(context);
+    final elevatedBg = AppTheme.elevatedSurface(context);
+    final headingColor = AppTheme.headingText(context);
+    final subColor = AppTheme.secondaryText(context);
+    final borderColor = AppTheme.borderSubtle(context);
+    final accent = AppTheme.accentBlue(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -71,10 +80,10 @@ class _LibraryAiAssistantScreenState extends State<LibraryAiAssistantScreen> {
             Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: AppConstants.royalBlue.withOpacity(0.1),
+                color: accent.withValues(alpha: 0.14),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.smart_toy_rounded, color: AppConstants.royalBlue, size: 22),
+              child: Icon(Icons.smart_toy_rounded, color: accent, size: 22),
             ),
             const SizedBox(width: 10),
             Column(
@@ -113,8 +122,9 @@ class _LibraryAiAssistantScreenState extends State<LibraryAiAssistantScreen> {
           // Language Switcher Dropdown
           DropdownButton<String>(
             value: aiProv.language,
+            dropdownColor: elevatedBg,
             underline: const SizedBox(),
-            icon: const Icon(Icons.arrow_drop_down, color: AppConstants.royalBlue),
+            icon: Icon(Icons.arrow_drop_down, color: accent),
             items: const [
               DropdownMenuItem(value: 'en', child: Text('EN', style: TextStyle(fontWeight: FontWeight.bold))),
               DropdownMenuItem(value: 'kn', child: Text('ಕನ್ನ', style: TextStyle(fontWeight: FontWeight.bold))),
@@ -125,7 +135,7 @@ class _LibraryAiAssistantScreenState extends State<LibraryAiAssistantScreen> {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.delete_sweep_outlined, color: AppConstants.textMuted),
+            icon: Icon(Icons.delete_sweep_outlined, color: subColor),
             tooltip: 'Clear Chat',
             onPressed: () async {
               await aiProv.clearChat();
@@ -139,7 +149,7 @@ class _LibraryAiAssistantScreenState extends State<LibraryAiAssistantScreen> {
           // Quick Questions Suggestions Ribbon
           Container(
             height: 44,
-            color: Colors.white,
+            color: headerBg,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -152,25 +162,25 @@ class _LibraryAiAssistantScreenState extends State<LibraryAiAssistantScreen> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF1F5F9),
+                      color: isDark ? elevatedBg : const Color(0xFFF1F5F9),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      border: Border.all(color: borderColor),
                     ),
                     child: Text(
                       suggestion,
-                      style: const TextStyle(color: AppConstants.royalBlue, fontSize: 12, fontWeight: FontWeight.w600),
+                      style: TextStyle(color: accent, fontSize: 12, fontWeight: FontWeight.w600),
                     ),
                   ),
                 );
               },
             ),
           ),
-          const Divider(height: 1),
+          Divider(height: 1, color: borderColor),
 
           // Chat Messages List
           Expanded(
             child: messages.isEmpty
-                ? const Center(child: CircularProgressIndicator(color: AppConstants.royalBlue))
+                ? Center(child: CircularProgressIndicator(color: accent))
                 : ListView.builder(
                     controller: _scrollController,
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
@@ -191,22 +201,22 @@ class _LibraryAiAssistantScreenState extends State<LibraryAiAssistantScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: cardBg,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      border: Border.all(color: borderColor),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         SizedBox(
                           height: 12,
                           width: 12,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: AppConstants.royalBlue),
+                          child: CircularProgressIndicator(strokeWidth: 2, color: accent),
                         ),
-                        SizedBox(width: 8),
+                        const SizedBox(width: 8),
                         Text(
                           'Assistant is typing...',
-                          style: TextStyle(color: AppConstants.textMuted, fontSize: 12, fontStyle: FontStyle.italic),
+                          style: TextStyle(color: subColor, fontSize: 12, fontStyle: FontStyle.italic),
                         ),
                       ],
                     ),
@@ -218,13 +228,17 @@ class _LibraryAiAssistantScreenState extends State<LibraryAiAssistantScreen> {
           // Message Input Bar
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            color: Colors.white,
+            decoration: BoxDecoration(
+              color: headerBg,
+              border: Border(top: BorderSide(color: borderColor)),
+            ),
             child: SafeArea(
               child: Row(
                 children: [
                   Expanded(
                     child: TextField(
                       controller: _inputController,
+                      style: TextStyle(color: headingColor, fontSize: 14),
                       textInputAction: TextInputAction.send,
                       onSubmitted: (_) => _handleSend(),
                       decoration: InputDecoration(
@@ -236,7 +250,11 @@ class _LibraryAiAssistantScreenState extends State<LibraryAiAssistantScreen> {
                         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(24),
-                          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                          borderSide: BorderSide(color: borderColor),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(24),
+                          borderSide: BorderSide(color: borderColor),
                         ),
                       ),
                     ),
@@ -247,8 +265,8 @@ class _LibraryAiAssistantScreenState extends State<LibraryAiAssistantScreen> {
                     child: Container(
                       width: 46,
                       height: 46,
-                      decoration: const BoxDecoration(
-                        color: AppConstants.royalBlue,
+                      decoration: BoxDecoration(
+                        color: accent,
                         shape: BoxShape.circle,
                       ),
                       child: const Center(
@@ -267,6 +285,11 @@ class _LibraryAiAssistantScreenState extends State<LibraryAiAssistantScreen> {
 
   Widget _buildMessageBubble(ChatMessage msg) {
     final timeStr = DateFormat('h:mm a').format(msg.timestamp);
+    final isDark = AppTheme.isDark(context);
+    final bubbleBg = msg.isUser ? AppTheme.accentBlue(context) : AppTheme.cardSurface(context);
+    final borderColor = AppTheme.borderSubtle(context);
+    final textColor = msg.isUser ? Colors.white : AppTheme.headingText(context);
+    final timeColor = msg.isUser ? Colors.white70 : AppTheme.secondaryText(context);
 
     return Align(
       alignment: msg.isUser ? Alignment.centerRight : Alignment.centerLeft,
@@ -277,21 +300,23 @@ class _LibraryAiAssistantScreenState extends State<LibraryAiAssistantScreen> {
         ),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: msg.isUser ? AppConstants.royalBlue : Colors.white,
+          color: bubbleBg,
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(16),
             topRight: const Radius.circular(16),
             bottomLeft: Radius.circular(msg.isUser ? 16 : 4),
             bottomRight: Radius.circular(msg.isUser ? 4 : 16),
           ),
-          border: msg.isUser ? null : Border.all(color: const Color(0xFFE2E8F0)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.02),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          border: msg.isUser ? null : Border.all(color: borderColor),
+          boxShadow: isDark
+              ? null
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.02),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
         ),
         child: Column(
           crossAxisAlignment: msg.isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
@@ -299,7 +324,7 @@ class _LibraryAiAssistantScreenState extends State<LibraryAiAssistantScreen> {
             Text(
               msg.text,
               style: TextStyle(
-                color: msg.isUser ? Colors.white : AppConstants.textDark,
+                color: textColor,
                 fontSize: 14,
                 height: 1.4,
               ),
@@ -308,7 +333,7 @@ class _LibraryAiAssistantScreenState extends State<LibraryAiAssistantScreen> {
             Text(
               timeStr,
               style: TextStyle(
-                color: msg.isUser ? Colors.white70 : AppConstants.textMuted,
+                color: timeColor,
                 fontSize: 10,
               ),
             ),

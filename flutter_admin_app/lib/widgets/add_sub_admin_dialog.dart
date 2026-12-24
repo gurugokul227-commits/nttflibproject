@@ -3,6 +3,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/users_provider.dart';
+import '../theme/app_theme.dart';
 
 class AddSubAdminDialog extends StatefulWidget {
   const AddSubAdminDialog({super.key});
@@ -203,9 +204,47 @@ class _AddSubAdminDialogState extends State<AddSubAdminDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppTheme.isDark(context);
+    final dialogBg = AppTheme.cardSurface(context);
+    final elevatedBg = AppTheme.elevatedSurface(context);
+    final fieldBg = AppTheme.secondaryBg(context);
+    final headingColor = AppTheme.headingText(context);
+    final subColor = AppTheme.secondaryText(context);
+    final borderColor = AppTheme.borderSubtle(context);
+    final accent = AppTheme.accentBlue(context);
+
+    InputDecoration dialogInputDecoration({
+      required String hint,
+      Widget? suffixIcon,
+    }) {
+      return InputDecoration(
+        filled: true,
+        fillColor: fieldBg,
+        hintText: hint,
+        hintStyle: TextStyle(color: subColor, fontSize: 13),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        suffixIcon: suffixIcon,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: borderColor),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: borderColor),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: accent, width: 1.6),
+        ),
+      );
+    }
+
     return Dialog(
-      backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      backgroundColor: dialogBg,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: isDark ? BorderSide(color: borderColor) : BorderSide.none,
+      ),
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 540),
@@ -218,20 +257,20 @@ class _AddSubAdminDialogState extends State<AddSubAdminDialog> {
               // 1. Header (Shield Icon + Title + Close Button)
               Row(
                 children: [
-                  const Icon(Icons.shield_outlined, color: Color(0xFF2563EB), size: 24),
+                  Icon(Icons.shield_outlined, color: accent, size: 24),
                   const SizedBox(width: 10),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Add Sub Admin',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF2563EB),
+                        color: accent,
                       ),
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close, color: Color(0xFF94A3B8), size: 20),
+                    icon: Icon(Icons.close, color: subColor, size: 20),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                     onPressed: () => Navigator.pop(context),
@@ -239,11 +278,13 @@ class _AddSubAdminDialogState extends State<AddSubAdminDialog> {
                 ],
               ),
               const SizedBox(height: 16),
-              const Divider(height: 1, color: Color(0xFFE2E8F0)),
+              Divider(height: 1, color: borderColor),
               const SizedBox(height: 16),
 
               // 2. Tabs: [ Single Sub Admin ]  [ Bulk Add (Excel / CSV) ]
-              Row(
+              Wrap(
+                spacing: 10,
+                runSpacing: 8,
                 children: [
                   InkWell(
                     onTap: () => setState(() => _selectedTab = 0),
@@ -251,35 +292,34 @@ class _AddSubAdminDialogState extends State<AddSubAdminDialog> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
-                        color: _selectedTab == 0 ? const Color(0xFF2563EB) : const Color(0xFFF1F5F9),
+                        color: _selectedTab == 0 ? accent : elevatedBg,
                         borderRadius: BorderRadius.circular(8),
-                        border: _selectedTab == 0 ? null : Border.all(color: const Color(0xFFCBD5E1)),
+                        border: _selectedTab == 0 ? null : Border.all(color: borderColor),
                       ),
                       child: Text(
                         'Single Sub Admin',
                         style: TextStyle(
-                          color: _selectedTab == 0 ? Colors.white : const Color(0xFF475569),
+                          color: _selectedTab == 0 ? Colors.white : subColor,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 10),
                   InkWell(
                     onTap: () => setState(() => _selectedTab = 1),
                     borderRadius: BorderRadius.circular(8),
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
-                        color: _selectedTab == 1 ? const Color(0xFF2563EB) : const Color(0xFFF1F5F9),
+                        color: _selectedTab == 1 ? accent : elevatedBg,
                         borderRadius: BorderRadius.circular(8),
-                        border: _selectedTab == 1 ? null : Border.all(color: const Color(0xFFCBD5E1)),
+                        border: _selectedTab == 1 ? null : Border.all(color: borderColor),
                       ),
                       child: Text(
                         'Bulk Add (Excel / CSV)',
                         style: TextStyle(
-                          color: _selectedTab == 1 ? Colors.white : const Color(0xFF475569),
+                          color: _selectedTab == 1 ? Colors.white : subColor,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                         ),
@@ -298,47 +338,37 @@ class _AddSubAdminDialogState extends State<AddSubAdminDialog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // User Name
-                      const Text(
+                      Text(
                         'User Name:',
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF1E293B)),
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: headingColor),
                       ),
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: _nameController,
+                        style: TextStyle(color: headingColor, fontSize: 14),
                         validator: (v) => v == null || v.trim().isEmpty ? 'Please enter full name' : null,
-                        decoration: InputDecoration(
-                          hintText: 'Enter Full Name',
-                          hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                          ),
-                        ),
+                        decoration: dialogInputDecoration(hint: 'Enter Full Name'),
                       ),
                       const SizedBox(height: 16),
 
                       // User Email (@nttf.co.in only)
                       RichText(
-                        text: const TextSpan(
+                        text: TextSpan(
                           text: 'User Email (',
-                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF1E293B)),
+                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: headingColor),
                           children: [
                             TextSpan(
                               text: '@nttf.co.in only',
-                              style: TextStyle(color: Color(0xFF2563EB), fontWeight: FontWeight.bold),
+                              style: TextStyle(color: accent, fontWeight: FontWeight.bold),
                             ),
-                            TextSpan(text: '):'),
+                            const TextSpan(text: '):'),
                           ],
                         ),
                       ),
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: _emailController,
+                        style: TextStyle(color: headingColor, fontSize: 14),
                         validator: (v) {
                           if (v == null || v.trim().isEmpty) return 'Please enter email';
                           if (!v.trim().toLowerCase().endsWith('@nttf.co.in')) {
@@ -346,29 +376,17 @@ class _AddSubAdminDialogState extends State<AddSubAdminDialog> {
                           }
                           return null;
                         },
-                        decoration: InputDecoration(
-                          hintText: 'e.g. subadmin_name@nttf.co.in',
-                          hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                          ),
-                        ),
+                        decoration: dialogInputDecoration(hint: 'e.g. subadmin_name@nttf.co.in'),
                       ),
                       const SizedBox(height: 4),
                       RichText(
-                        text: const TextSpan(
+                        text: TextSpan(
                           text: 'Email must end with ',
-                          style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                          style: TextStyle(fontSize: 11, color: subColor),
                           children: [
                             TextSpan(
                               text: '@nttf.co.in',
-                              style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+                              style: TextStyle(fontWeight: FontWeight.bold, color: headingColor),
                             ),
                           ],
                         ),
@@ -376,35 +394,26 @@ class _AddSubAdminDialogState extends State<AddSubAdminDialog> {
                       const SizedBox(height: 16),
 
                       // Course
-                      const Text(
+                      Text(
                         'Course:',
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF1E293B)),
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: headingColor),
                       ),
                       const SizedBox(height: 6),
                       DropdownButtonFormField<String>(
                         value: _selectedCourse,
-                        hint: const Text(
+                        dropdownColor: elevatedBg,
+                        hint: Text(
                           'Choose the Sub Admin Course',
-                          style: TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+                          style: TextStyle(color: subColor, fontSize: 13),
                         ),
                         isExpanded: true,
-                        decoration: InputDecoration(
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                          ),
-                        ),
+                        decoration: dialogInputDecoration(hint: 'Choose the Sub Admin Course'),
                         items: _courseOptions.map((c) {
                           return DropdownMenuItem<String>(
                             value: c,
                             child: Text(
                               c,
-                              style: const TextStyle(fontSize: 13, color: Color(0xFF1E293B)),
+                              style: TextStyle(fontSize: 13, color: headingColor),
                               overflow: TextOverflow.ellipsis,
                             ),
                           );
@@ -414,34 +423,25 @@ class _AddSubAdminDialogState extends State<AddSubAdminDialog> {
                       const SizedBox(height: 16),
 
                       // Password
-                      const Text(
+                      Text(
                         'Password:',
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF1E293B)),
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: headingColor),
                       ),
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: _passwordController,
+                        style: TextStyle(color: headingColor, fontSize: 14),
                         obscureText: _obscurePassword,
                         validator: (v) => v == null || v.trim().isEmpty ? 'Please enter a password' : null,
-                        decoration: InputDecoration(
-                          hintText: 'Enter Password',
-                          hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        decoration: dialogInputDecoration(
+                          hint: 'Enter Password',
                           suffixIcon: IconButton(
                             icon: Icon(
                               _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                              color: const Color(0xFF64748B),
+                              color: subColor,
                               size: 20,
                             ),
                             onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
                           ),
                         ),
                       ),
@@ -455,7 +455,7 @@ class _AddSubAdminDialogState extends State<AddSubAdminDialog> {
                           child: ElevatedButton(
                             onPressed: _isLoading ? null : _submitSingle,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF2563EB),
+                              backgroundColor: accent,
                               padding: const EdgeInsets.symmetric(vertical: 12),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                             ),
@@ -483,18 +483,24 @@ class _AddSubAdminDialogState extends State<AddSubAdminDialog> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFEFF6FF),
+                        color: isDark ? elevatedBg : const Color(0xFFEFF6FF),
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFFBFDBFE)),
+                        border: Border.all(
+                          color: isDark ? borderColor : const Color(0xFFBFDBFE),
+                        ),
                       ),
-                      child: const Row(
+                      child: Row(
                         children: [
-                          Icon(Icons.info_rounded, color: Color(0xFF1E40AF), size: 18),
-                          SizedBox(width: 8),
+                          Icon(Icons.info_rounded, color: accent, size: 18),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               'Columns: Name, Email (@nttf.co.in), Course, Password',
-                              style: TextStyle(color: Color(0xFF1E40AF), fontSize: 12, fontWeight: FontWeight.w500),
+                              style: TextStyle(
+                                color: isDark ? headingColor : const Color(0xFF1E40AF),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ),
                         ],
@@ -508,26 +514,26 @@ class _AddSubAdminDialogState extends State<AddSubAdminDialog> {
                         width: double.infinity,
                         padding: const EdgeInsets.all(24),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF8FAFC),
+                          color: fieldBg,
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFFCBD5E1)),
+                          border: Border.all(color: borderColor),
                         ),
                         child: Column(
                           children: [
-                            const Icon(Icons.upload_file_rounded, color: Color(0xFF2563EB), size: 36),
+                            Icon(Icons.upload_file_rounded, color: accent, size: 36),
                             const SizedBox(height: 8),
                             Text(
                               _selectedFileName ?? 'Tap to select CSV file',
                               style: TextStyle(
-                                color: _selectedFileName != null ? const Color(0xFF1E293B) : const Color(0xFF64748B),
+                                color: _selectedFileName != null ? headingColor : subColor,
                                 fontWeight: _selectedFileName != null ? FontWeight.bold : FontWeight.w500,
                                 fontSize: 13,
                               ),
                             ),
                             const SizedBox(height: 4),
-                            const Text(
+                            Text(
                               'Supports comma-separated values (.csv)',
-                              style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                              style: TextStyle(color: subColor, fontSize: 11),
                             ),
                           ],
                         ),
@@ -537,25 +543,32 @@ class _AddSubAdminDialogState extends State<AddSubAdminDialog> {
                       const SizedBox(height: 14),
                       Text(
                         'Found ${_parsedBulk.length} Sub Admins to import:',
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF1E293B)),
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: headingColor),
                       ),
                       const SizedBox(height: 8),
                       Container(
                         constraints: const BoxConstraints(maxHeight: 150),
                         decoration: BoxDecoration(
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                          color: fieldBg,
+                          border: Border.all(color: borderColor),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: ListView.separated(
                           shrinkWrap: true,
                           itemCount: _parsedBulk.length,
-                          separatorBuilder: (_, __) => const Divider(height: 1),
+                          separatorBuilder: (_, __) => Divider(height: 1, color: borderColor),
                           itemBuilder: (ctx, i) {
                             final s = _parsedBulk[i];
                             return ListTile(
                               dense: true,
-                              title: Text(s['name'] ?? '', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                              subtitle: Text('${s['email']} • ${s['course']}', style: const TextStyle(fontSize: 11)),
+                              title: Text(
+                                s['name'] ?? '',
+                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: headingColor),
+                              ),
+                              subtitle: Text(
+                                '${s['email']} • ${s['course']}',
+                                style: TextStyle(fontSize: 11, color: subColor),
+                              ),
                             );
                           },
                         ),
@@ -566,7 +579,7 @@ class _AddSubAdminDialogState extends State<AddSubAdminDialog> {
                         child: ElevatedButton(
                           onPressed: _isLoading ? null : _importBulk,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF2563EB),
+                            backgroundColor: accent,
                             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                           ),

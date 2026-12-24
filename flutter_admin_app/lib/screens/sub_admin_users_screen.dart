@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../models/sub_admin_user.dart';
 import '../models/student_user.dart';
 import '../providers/users_provider.dart';
+import '../theme/app_theme.dart';
 import '../widgets/add_user_dialog.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/custom_app_bar.dart';
@@ -29,12 +30,13 @@ class _SubAdminUsersScreenState extends State<SubAdminUsersScreen> {
   @override
   Widget build(BuildContext context) {
     final usersProv = context.watch<UsersProvider>();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0B132B) : const Color(0xFFF8FAFC);
-    final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
-    final textColor = isDark ? Colors.white : const Color(0xFF1E293B);
-    final subTextColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+    final isDark = AppTheme.isDark(context);
+    final bgColor = AppTheme.scaffoldBg(context);
+    final cardBg = AppTheme.cardSurface(context);
+    final cardBorder = AppTheme.borderSubtle(context);
+    final textColor = AppTheme.headingText(context);
+    final subTextColor = AppTheme.secondaryText(context);
+    final accent = AppTheme.accentBlue(context);
 
     final subAdminId = widget.subAdmin.id;
     final subAdminCourseCode = widget.subAdmin.courseCode.toUpperCase();
@@ -79,23 +81,25 @@ class _SubAdminUsersScreenState extends State<SubAdminUsersScreen> {
                 color: cardBg,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: cardBorder),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+                boxShadow: isDark
+                    ? null
+                    : [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.03),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
               ),
               child: Row(
                 children: [
                   CircleAvatar(
                     radius: 26,
-                    backgroundColor: const Color(0xFF2563EB).withValues(alpha: 0.12),
+                    backgroundColor: accent.withValues(alpha: 0.14),
                     child: Text(
                       widget.subAdmin.name.isNotEmpty ? widget.subAdmin.name[0].toUpperCase() : 'S',
-                      style: const TextStyle(
-                        color: Color(0xFF2563EB),
+                      style: TextStyle(
+                        color: accent,
                         fontWeight: FontWeight.bold,
                         fontSize: 22,
                       ),
@@ -123,14 +127,16 @@ class _SubAdminUsersScreenState extends State<SubAdminUsersScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE0F2FE),
-                            border: Border.all(color: const Color(0xFFBAE6FD)),
+                            color: isDark ? AppTheme.elevatedSurface(context) : const Color(0xFFE0F2FE),
+                            border: Border.all(
+                              color: isDark ? cardBorder : const Color(0xFFBAE6FD),
+                            ),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
                             widget.subAdmin.course,
-                            style: const TextStyle(
-                              color: Color(0xFF0369A1),
+                            style: TextStyle(
+                              color: accent,
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
                             ),
@@ -202,7 +208,7 @@ class _SubAdminUsersScreenState extends State<SubAdminUsersScreen> {
             // Section Title
             Row(
               children: [
-                const Icon(Icons.groups_rounded, color: Color(0xFF2563EB), size: 20),
+                Icon(Icons.groups_rounded, color: accent, size: 20),
                 const SizedBox(width: 8),
                 Text(
                   'Students Enrolled (${subStudents.length})',

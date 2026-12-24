@@ -8,6 +8,7 @@ import '../models/notification_item.dart';
 import '../providers/books_provider.dart';
 import '../services/firestore_service.dart';
 import '../services/notification_service.dart';
+import '../theme/app_theme.dart';
 import '../widgets/custom_app_bar.dart';
 import '../widgets/custom_bottom_nav.dart';
 import '../widgets/custom_nav_drawer.dart';
@@ -277,22 +278,26 @@ class _BookRequestsScreenState extends State<BookRequestsScreen> {
 
   Widget _buildFilterChip(String label, bool isDark) {
     final isSelected = _filter == label;
+    final accent = AppTheme.accentBlue(context);
     return GestureDetector(
       onTap: () => setState(() => _filter = label),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         decoration: BoxDecoration(
           color: isSelected
-              ? const Color(0xFF2563EB)
-              : (isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9)),
+              ? accent
+              : (isDark ? AppTheme.elevatedSurface(context) : const Color(0xFFF1F5F9)),
           borderRadius: BorderRadius.circular(20),
+          border: isDark && !isSelected
+              ? Border.all(color: AppTheme.borderSubtle(context))
+              : null,
         ),
         child: Text(
           label,
           style: TextStyle(
             fontSize: 12,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-            color: isSelected ? Colors.white : (isDark ? Colors.white70 : const Color(0xFF64748B)),
+            color: isSelected ? Colors.white : AppTheme.secondaryText(context),
           ),
         ),
       ),
@@ -303,12 +308,13 @@ class _BookRequestsScreenState extends State<BookRequestsScreen> {
   Widget build(BuildContext context) {
     final allBooks = context.watch<BooksProvider>().books;
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0B132B) : const Color(0xFFF8FAFC);
-    final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
-    final textColor = isDark ? Colors.white : const Color(0xFF1E293B);
-    final subTextColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+    final isDark = AppTheme.isDark(context);
+    final bgColor = AppTheme.scaffoldBg(context);
+    final cardBg = AppTheme.cardSurface(context);
+    final cardBorder = AppTheme.borderSubtle(context);
+    final textColor = AppTheme.headingText(context);
+    final subTextColor = AppTheme.secondaryText(context);
+    final accent = AppTheme.accentBlue(context);
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -325,8 +331,9 @@ class _BookRequestsScreenState extends State<BookRequestsScreen> {
               children: [
                 Container(
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
+                    color: isDark ? AppTheme.secondaryBg(context) : const Color(0xFFF1F5F9),
                     borderRadius: BorderRadius.circular(12),
+                    border: isDark ? Border.all(color: cardBorder) : null,
                   ),
                   child: TextField(
                     controller: _searchController,
@@ -441,17 +448,17 @@ class _BookRequestsScreenState extends State<BookRequestsScreen> {
                     final rawCover = (req['bookCover'] ?? req['coverImageBase64'] ?? req['cover'] ?? req['imageUrl'] ?? '').toString();
                     final bookId = (req['bookId'] ?? '').toString();
 
-                    Color statusBg = const Color(0xFFFEF3C7);
-                    Color statusText = const Color(0xFFD97706);
+                    Color statusBg = AppTheme.warningBg(context);
+                    Color statusText = AppTheme.warningText(context);
                     String statusLabel = 'Pending';
 
                     if (isApproved) {
-                      statusBg = const Color(0xFFDCFCE7);
-                      statusText = const Color(0xFF16A34A);
+                      statusBg = AppTheme.successBg(context);
+                      statusText = AppTheme.successText(context);
                       statusLabel = 'Approved';
                     } else if (rawStatus == 'rejected') {
-                      statusBg = const Color(0xFFFEE2E2);
-                      statusText = const Color(0xFFEF4444);
+                      statusBg = AppTheme.errorBg(context);
+                      statusText = AppTheme.errorText(context);
                       statusLabel = 'Rejected';
                     }
 
@@ -460,13 +467,15 @@ class _BookRequestsScreenState extends State<BookRequestsScreen> {
                         color: cardBg,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: cardBorder),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.02),
-                            blurRadius: 10,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
+                        boxShadow: isDark
+                            ? null
+                            : [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.02),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
                       ),
                       padding: const EdgeInsets.all(16),
                       child: Column(
@@ -528,15 +537,15 @@ class _BookRequestsScreenState extends State<BookRequestsScreen> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF2563EB).withValues(alpha: 0.1),
+                                    color: accent.withValues(alpha: 0.14),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
                                     btcId,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
-                                      color: Color(0xFF2563EB),
+                                      color: accent,
                                     ),
                                   ),
                                 ),

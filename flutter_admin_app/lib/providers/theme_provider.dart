@@ -11,8 +11,13 @@ class ThemeProvider extends ChangeNotifier {
   String get currentSetting => _currentSetting;
   bool get isDarkMode => _themeMode == ThemeMode.dark;
 
-  ThemeProvider() {
-    _loadThemePreference();
+  ThemeProvider({String? initialSetting, bool loadOnInit = true}) {
+    if (initialSetting != null) {
+      _applySetting(initialSetting, notify: false);
+    }
+    if (loadOnInit) {
+      _loadThemePreference();
+    }
   }
 
   void setAdminUid(String? uid) {

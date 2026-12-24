@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import '../config/app_constants.dart';
 import '../models/notification_item.dart';
 import '../services/firestore_service.dart';
+import '../theme/app_theme.dart';
 import 'confirm_dialog.dart';
 
 class NotificationsSheet extends StatelessWidget {
@@ -18,19 +20,21 @@ class NotificationsSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final firestoreService = FirestoreService();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final sheetBg = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final cardBg = isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC);
-    final cardBorder = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
-    final textColor = isDark ? Colors.white : const Color(0xFF1E293B);
-    final subTextColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569);
-    final dividerColor = isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9);
+    final isDark = AppTheme.isDark(context);
+    final sheetBg = isDark ? AppConstants.darkCard : Colors.white;
+    final cardBg = isDark ? AppConstants.darkElevated : const Color(0xFFF8FAFC);
+    final cardBorder = AppTheme.borderSubtle(context);
+    final textColor = AppTheme.headingText(context);
+    final subTextColor = AppTheme.secondaryText(context);
+    final dividerColor = AppTheme.borderSubtle(context);
+    final accent = AppTheme.accentBlue(context);
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.75,
       decoration: BoxDecoration(
         color: sheetBg,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        border: isDark ? Border(top: BorderSide(color: cardBorder)) : null,
       ),
       child: Column(
         children: [
@@ -40,7 +44,7 @@ class NotificationsSheet extends StatelessWidget {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF475569) : const Color(0xFFE2E8F0),
+              color: cardBorder,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -51,7 +55,7 @@ class NotificationsSheet extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Row(
               children: [
-                const Icon(Icons.notifications_active_rounded, color: Color(0xFF2563EB), size: 24),
+                Icon(Icons.notifications_active_rounded, color: accent, size: 24),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -74,9 +78,9 @@ class NotificationsSheet extends StatelessWidget {
                   onPressed: () async {
                     await firestoreService.markAllNotificationsRead();
                   },
-                  child: const Text(
+                  child: Text(
                     'Mark read',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF2563EB)),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: accent),
                   ),
                 ),
                 TextButton.icon(
@@ -159,17 +163,17 @@ class NotificationsSheet extends StatelessWidget {
                     final isDue = item.type.contains('due') || item.type.contains('overdue');
                     final isRequest = item.type.contains('request');
 
-                    Color iconCol = const Color(0xFF2563EB);
-                    Color iconBg = const Color(0xFFDBEAFE);
+                    Color iconCol = accent;
+                    Color iconBg = isDark ? accent.withValues(alpha: 0.16) : const Color(0xFFDBEAFE);
                     IconData icon = Icons.info_outline_rounded;
 
                     if (isDue) {
-                      iconCol = const Color(0xFFEF4444);
-                      iconBg = const Color(0xFFFEE2E2);
+                      iconCol = AppTheme.errorText(context);
+                      iconBg = AppTheme.errorBg(context);
                       icon = Icons.alarm_rounded;
                     } else if (isRequest) {
-                      iconCol = const Color(0xFFFF8A00);
-                      iconBg = const Color(0xFFFFF7ED);
+                      iconCol = AppTheme.accentOrange(context);
+                      iconBg = isDark ? AppConstants.darkWarningBg : const Color(0xFFFFF7ED);
                       icon = Icons.mark_email_unread_rounded;
                     }
 
@@ -185,7 +189,7 @@ class NotificationsSheet extends StatelessWidget {
                           color: cardBg,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: item.isRead ? cardBorder : const Color(0xFF2563EB).withValues(alpha: 0.5),
+                            color: item.isRead ? cardBorder : accent.withValues(alpha: 0.6),
                             width: item.isRead ? 1.0 : 1.5,
                           ),
                         ),
@@ -245,7 +249,7 @@ class NotificationsSheet extends StatelessWidget {
                                       item.timestamp,
                                       style: TextStyle(
                                         fontSize: 11,
-                                        color: isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
+                                        color: subTextColor,
                                       ),
                                     ),
                                   ],

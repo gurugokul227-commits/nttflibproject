@@ -5,6 +5,7 @@ import '../models/sub_admin_user.dart';
 import '../models/student_user.dart';
 import '../providers/auth_provider.dart';
 import '../providers/users_provider.dart';
+import '../theme/app_theme.dart';
 import '../widgets/custom_app_bar.dart';
 import '../widgets/custom_bottom_nav.dart';
 import '../widgets/custom_nav_drawer.dart';
@@ -39,13 +40,13 @@ class _UserDirectoryScreenState extends State<UserDirectoryScreen> {
     final realSubAdmins = usersProvider.subAdmins;
     final realStudents = usersProvider.students;
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0B132B) : const Color(0xFFF8FAFC);
-    final cardBorder = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
-    final textColor = isDark ? Colors.white : const Color(0xFF1E293B);
-    final subTextColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
-    final searchBg = isDark ? const Color(0xFF0F172A) : Colors.white;
-    final tabBg = isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9);
+    final isDark = AppTheme.isDark(context);
+    final bgColor = AppTheme.scaffoldBg(context);
+    final cardBorder = AppTheme.borderSubtle(context);
+    final textColor = AppTheme.headingText(context);
+    final subTextColor = AppTheme.secondaryText(context);
+    final searchBg = AppTheme.secondaryBg(context);
+    final tabBg = isDark ? AppTheme.secondaryBg(context) : const Color(0xFFF1F5F9);
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -98,6 +99,7 @@ class _UserDirectoryScreenState extends State<UserDirectoryScreen> {
               decoration: BoxDecoration(
                 color: tabBg,
                 borderRadius: BorderRadius.circular(14),
+                border: isDark ? Border.all(color: cardBorder) : null,
               ),
               child: Row(
                 children: [
@@ -182,6 +184,7 @@ class _UserDirectoryScreenState extends State<UserDirectoryScreen> {
 
   Widget _buildTabItem({required String title, required int count, required int index, required bool isDark}) {
     final isSelected = _selectedTabIndex == index;
+    final accent = AppTheme.accentBlue(context);
     return Expanded(
       child: GestureDetector(
         onTap: () {
@@ -193,14 +196,14 @@ class _UserDirectoryScreenState extends State<UserDirectoryScreen> {
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: isSelected ? const Color(0xFF2563EB) : Colors.transparent,
+            color: isSelected ? accent : Colors.transparent,
             borderRadius: BorderRadius.circular(10),
           ),
           child: Text(
             title,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: isSelected ? Colors.white : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
+              color: isSelected ? Colors.white : AppTheme.secondaryText(context),
               fontSize: 13,
               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
             ),
@@ -279,7 +282,8 @@ class _UserDirectoryScreenState extends State<UserDirectoryScreen> {
               },
             ),
             PopupMenuButton<String>(
-              icon: const Icon(Icons.more_vert_rounded, color: Color(0xFF64748B), size: 20),
+              icon: Icon(Icons.more_vert_rounded, color: AppTheme.secondaryText(context), size: 20),
+              color: isDark ? AppTheme.elevatedSurface(context) : Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               onSelected: (val) async {
                 if (val == 'edit') {
@@ -403,9 +407,9 @@ class _UserDirectoryScreenState extends State<UserDirectoryScreen> {
     required Map<String, String> details,
     Widget? trailing,
   }) {
-    final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9);
-    final textColor = isDark ? Colors.white : const Color(0xFF1E293B);
+    final cardBg = AppTheme.cardSurface(context);
+    final cardBorder = isDark ? AppTheme.borderSubtle(context) : const Color(0xFFF1F5F9);
+    final textColor = AppTheme.headingText(context);
 
     return InkWell(
       onTap: () => _showUserDetails(context, name, role, details, isDark),
@@ -416,14 +420,16 @@ class _UserDirectoryScreenState extends State<UserDirectoryScreen> {
         decoration: BoxDecoration(
           color: cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: cardBorder, width: 1.2),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.02),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          border: Border.all(color: cardBorder, width: 1.0),
+          boxShadow: isDark
+              ? null
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.02),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
         ),
         child: Row(
           children: [
@@ -483,9 +489,11 @@ class _UserDirectoryScreenState extends State<UserDirectoryScreen> {
   }
 
   void _showUserDetails(BuildContext context, String name, String role, Map<String, String> details, bool isDark) {
-    final sheetBg = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final textColor = isDark ? Colors.white : const Color(0xFF1E293B);
-    final subTextColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+    final sheetBg = AppTheme.cardSurface(context);
+    final textColor = AppTheme.headingText(context);
+    final subTextColor = AppTheme.secondaryText(context);
+    final borderColor = AppTheme.borderSubtle(context);
+    final accent = AppTheme.accentBlue(context);
 
     showModalBottomSheet(
       context: context,
@@ -495,6 +503,7 @@ class _UserDirectoryScreenState extends State<UserDirectoryScreen> {
         decoration: BoxDecoration(
           color: sheetBg,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          border: isDark ? Border(top: BorderSide(color: borderColor)) : null,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -505,7 +514,7 @@ class _UserDirectoryScreenState extends State<UserDirectoryScreen> {
                 width: 44,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF475569) : const Color(0xFFE2E8F0),
+                  color: borderColor,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -513,7 +522,7 @@ class _UserDirectoryScreenState extends State<UserDirectoryScreen> {
             const SizedBox(height: 18),
             Text(name, style: TextStyle(color: textColor, fontSize: 18, fontWeight: FontWeight.bold)),
             const SizedBox(height: 4),
-            Text(role, style: const TextStyle(color: Color(0xFF2563EB), fontSize: 13, fontWeight: FontWeight.w600)),
+            Text(role, style: TextStyle(color: accent, fontSize: 13, fontWeight: FontWeight.w600)),
             const SizedBox(height: 16),
             ...details.entries.map((e) => Padding(
               padding: const EdgeInsets.only(bottom: 8),
@@ -537,9 +546,9 @@ class _UserDirectoryScreenState extends State<UserDirectoryScreen> {
   }
 
   Widget _buildEmptyBox(String message, bool isDark) {
-    final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
-    final subTextColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+    final cardBg = AppTheme.cardSurface(context);
+    final cardBorder = AppTheme.borderSubtle(context);
+    final subTextColor = AppTheme.secondaryText(context);
 
     return Container(
       width: double.infinity,
@@ -551,7 +560,7 @@ class _UserDirectoryScreenState extends State<UserDirectoryScreen> {
       ),
       child: Column(
         children: [
-          const Icon(Icons.person_off_rounded, color: Color(0xFF94A3B8), size: 36),
+          Icon(Icons.person_off_rounded, color: subTextColor, size: 36),
           const SizedBox(height: 10),
           Text(
             message,

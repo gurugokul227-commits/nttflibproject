@@ -7,6 +7,7 @@ import '../config/app_constants.dart';
 import '../models/admin_user.dart';
 import '../providers/auth_provider.dart';
 import '../providers/language_provider.dart';
+import '../theme/app_theme.dart';
 import '../widgets/custom_bottom_nav.dart';
 import '../widgets/user_avatar.dart';
 
@@ -37,12 +38,13 @@ class AdminProfileScreen extends StatelessWidget {
     if (langProv.currentLanguage == 'kn') langDisplay = 'ಕನ್ನಡ (Kannada)';
     if (langProv.currentLanguage == 'hi') langDisplay = 'हिन्दी (Hindi)';
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0B132B) : const Color(0xFFF8FAFC);
-    final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
-    final textColor = isDark ? Colors.white : const Color(0xFF1E293B);
-    final subTextColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+    final isDark = AppTheme.isDark(context);
+    final bgColor = AppTheme.scaffoldBg(context);
+    final cardBg = AppTheme.cardSurface(context);
+    final cardBorder = AppTheme.borderSubtle(context);
+    final textColor = AppTheme.headingText(context);
+    final subTextColor = AppTheme.secondaryText(context);
+    final accent = AppTheme.accentBlue(context);
 
     final topPadding = MediaQuery.of(context).padding.top;
     final bannerHeight = 210.0 + topPadding;
@@ -82,19 +84,24 @@ class AdminProfileScreen extends StatelessWidget {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.95),
+                      color: isDark
+                          ? AppConstants.darkCard.withValues(alpha: 0.92)
+                          : Colors.white.withValues(alpha: 0.95),
                       shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.12),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
+                      border: isDark ? Border.all(color: cardBorder) : null,
+                      boxShadow: isDark
+                          ? null
+                          : [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.12),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
                     ),
                     child: IconButton(
                       padding: EdgeInsets.zero,
-                      icon: const Icon(Icons.arrow_back_rounded, size: 22, color: Color(0xFF1E293B)),
+                      icon: Icon(Icons.arrow_back_rounded, size: 22, color: textColor),
                       onPressed: () {
                         if (Navigator.canPop(context)) {
                           Navigator.pop(context);
@@ -114,19 +121,24 @@ class AdminProfileScreen extends StatelessWidget {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.95),
+                      color: isDark
+                          ? AppConstants.darkCard.withValues(alpha: 0.92)
+                          : Colors.white.withValues(alpha: 0.95),
                       shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.12),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
+                      border: isDark ? Border.all(color: cardBorder) : null,
+                      boxShadow: isDark
+                          ? null
+                          : [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.12),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
                     ),
                     child: IconButton(
                       padding: EdgeInsets.zero,
-                      icon: const Icon(Icons.settings_outlined, size: 21, color: Color(0xFF1E293B)),
+                      icon: Icon(Icons.settings_outlined, size: 21, color: textColor),
                       onPressed: () => Navigator.pushNamed(context, '/settings'),
                     ),
                   ),
@@ -140,15 +152,18 @@ class AdminProfileScreen extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: cardBg,
                           shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.15),
-                              blurRadius: 12,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
+                          border: isDark ? Border.all(color: cardBorder, width: 1.5) : null,
+                          boxShadow: isDark
+                              ? null
+                              : [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.15),
+                                    blurRadius: 12,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
                         ),
                         child: UserAvatar(
                           photoUrl: admin?.photoURL,
@@ -166,9 +181,9 @@ class AdminProfileScreen extends StatelessWidget {
                           child: Container(
                             padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF2563EB),
+                              color: accent,
                               shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 2),
+                              border: Border.all(color: cardBg, width: 2),
                             ),
                             child: const Icon(Icons.camera_alt_rounded, color: Colors.white, size: 14),
                           ),
@@ -205,13 +220,14 @@ class AdminProfileScreen extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: isDark ? const Color(0xFF4C1D95) : const Color(0xFFEDE9FE),
+                          color: isDark ? AppTheme.elevatedSurface(context) : const Color(0xFFEDE9FE),
                           borderRadius: BorderRadius.circular(10),
+                          border: isDark ? Border.all(color: cardBorder) : null,
                         ),
                         child: Text(
                           branch,
                           style: TextStyle(
-                            color: isDark ? const Color(0xFFC4B5FD) : const Color(0xFF6D28D9),
+                            color: isDark ? accent : const Color(0xFF6D28D9),
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                           ),
@@ -281,23 +297,25 @@ class AdminProfileScreen extends StatelessWidget {
                       color: cardBg,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: cardBorder),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.02),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
+                      boxShadow: isDark
+                          ? null
+                          : [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.02),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
                     ),
                     child: Column(
                       children: [
                         Row(
                           children: [
-                            _buildStatCol(Icons.person_outline_rounded, 'Role', admin?.role ?? 'Admin', isDark),
-                            _buildVerticalDivider(isDark),
-                            _buildStatCol(Icons.account_balance_outlined, 'Branch', 'NTTF $branch', isDark),
-                            _buildVerticalDivider(isDark),
-                            _buildStatCol(Icons.calendar_today_outlined, 'Member Since', memberSince, isDark),
+                            _buildStatCol(context, Icons.person_outline_rounded, 'Role', admin?.role ?? 'Admin', isDark),
+                            _buildVerticalDivider(context),
+                            _buildStatCol(context, Icons.account_balance_outlined, 'Branch', 'NTTF $branch', isDark),
+                            _buildVerticalDivider(context),
+                            _buildStatCol(context, Icons.calendar_today_outlined, 'Member Since', memberSince, isDark),
                           ],
                         ),
                         const SizedBox(height: 14),
@@ -325,13 +343,13 @@ class AdminProfileScreen extends StatelessWidget {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
                               decoration: BoxDecoration(
-                                color: isDark ? const Color(0xFF064E3B) : const Color(0xFFDCFCE7),
+                                color: AppTheme.successBg(context),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Text(
                                 'Active',
                                 style: TextStyle(
-                                  color: isDark ? const Color(0xFF34D399) : const Color(0xFF16A34A),
+                                  color: AppTheme.successText(context),
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -346,17 +364,18 @@ class AdminProfileScreen extends StatelessWidget {
 
                   // Account Information Card
                   _buildSectionCard(
+                    context: context,
                     title: 'Account Information',
                     icon: Icons.inventory_2_outlined,
                     isDark: isDark,
                     children: [
-                      _buildInfoTile(Icons.mail_outline_rounded, 'Email', email, isDark),
+                      _buildInfoTile(context, Icons.mail_outline_rounded, 'Email', email),
                       const SizedBox(height: 10),
-                      _buildInfoTile(Icons.phone_outlined, 'Phone', phone, isDark),
+                      _buildInfoTile(context, Icons.phone_outlined, 'Phone', phone),
                       const SizedBox(height: 10),
-                      _buildInfoTile(Icons.translate_rounded, 'Language', langDisplay, isDark),
+                      _buildInfoTile(context, Icons.translate_rounded, 'Language', langDisplay),
                       const SizedBox(height: 10),
-                      _buildInfoTile(Icons.trending_up_rounded, 'Account Expires', 'N/A', isDark),
+                      _buildInfoTile(context, Icons.trending_up_rounded, 'Account Expires', 'N/A'),
                     ],
                   ),
                   const SizedBox(height: 14),
@@ -369,13 +388,15 @@ class AdminProfileScreen extends StatelessWidget {
                       color: cardBg,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: cardBorder),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.02),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
+                      boxShadow: isDark
+                          ? null
+                          : [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.02),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -455,21 +476,23 @@ class AdminProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildStatCol(IconData icon, String label, String val, bool isDark) {
+  Widget _buildStatCol(BuildContext context, IconData icon, String label, String val, bool isDark) {
+    final subColor = AppTheme.secondaryText(context);
+    final headingColor = AppTheme.headingText(context);
     return Expanded(
       child: Column(
         children: [
-          Icon(icon, color: const Color(0xFF64748B), size: 20),
+          Icon(icon, color: subColor, size: 20),
           const SizedBox(height: 4),
           Text(
             label,
-            style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10, fontWeight: FontWeight.bold),
+            style: TextStyle(color: subColor, fontSize: 10, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 3),
           Text(
             val,
             style: TextStyle(
-              color: isDark ? Colors.white : const Color(0xFF1E293B),
+              color: headingColor,
               fontSize: 13,
               fontWeight: FontWeight.bold,
             ),
@@ -481,19 +504,21 @@ class AdminProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildVerticalDivider(bool isDark) {
-    return Container(height: 32, width: 1, color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0));
+  Widget _buildVerticalDivider(BuildContext context) {
+    return Container(height: 32, width: 1, color: AppTheme.borderSubtle(context));
   }
 
   Widget _buildSectionCard({
+    required BuildContext context,
     required String title,
     required IconData icon,
     required List<Widget> children,
     required bool isDark,
   }) {
-    final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
-    final textColor = isDark ? Colors.white : const Color(0xFF1E293B);
+    final cardBg = AppTheme.cardSurface(context);
+    final cardBorder = AppTheme.borderSubtle(context);
+    final textColor = AppTheme.headingText(context);
+    final accent = AppTheme.accentBlue(context);
 
     return Container(
       width: double.infinity,
@@ -502,20 +527,22 @@ class AdminProfileScreen extends StatelessWidget {
         color: cardBg,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: cardBorder),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.02),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, color: const Color(0xFF2563EB), size: 18),
+              Icon(icon, color: accent, size: 18),
               const SizedBox(width: 8),
               Text(
                 title,
@@ -534,17 +561,18 @@ class AdminProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoTile(IconData icon, String title, String value, bool isDark) {
-    final textColor = isDark ? Colors.white : const Color(0xFF1E293B);
+  Widget _buildInfoTile(BuildContext context, IconData icon, String title, String value) {
+    final textColor = AppTheme.headingText(context);
+    final subColor = AppTheme.secondaryText(context);
 
     return Row(
       children: [
-        Icon(icon, color: const Color(0xFF64748B), size: 18),
+        Icon(icon, color: subColor, size: 18),
         const SizedBox(width: 10),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11)),
+            Text(title, style: TextStyle(color: subColor, fontSize: 11)),
             Text(
               value,
               style: TextStyle(color: textColor, fontSize: 13, fontWeight: FontWeight.w600),
@@ -749,29 +777,39 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppTheme.isDark(context);
+    final scaffoldBg = AppTheme.scaffoldBg(context);
+    final appBarBg = AppTheme.secondaryBg(context);
+    final cardBg = AppTheme.cardSurface(context);
+    final elevatedBg = AppTheme.elevatedSurface(context);
+    final headingColor = AppTheme.headingText(context);
+    final subColor = AppTheme.secondaryText(context);
+    final borderColor = AppTheme.borderSubtle(context);
+    final accent = AppTheme.accentBlue(context);
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: scaffoldBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: appBarBg,
         elevation: 0,
         leading: Padding(
           padding: const EdgeInsets.all(8.0),
           child: Container(
             decoration: BoxDecoration(
-              color: const Color(0xFFF1F5F9),
+              color: isDark ? elevatedBg : const Color(0xFFF1F5F9),
               shape: BoxShape.circle,
             ),
             child: IconButton(
-              icon: const Icon(Icons.chevron_left_rounded, color: Color(0xFF1E293B), size: 26),
+              icon: Icon(Icons.chevron_left_rounded, color: headingColor, size: 26),
               padding: EdgeInsets.zero,
               onPressed: () => Navigator.pop(context),
             ),
           ),
         ),
-        title: const Text(
+        title: Text(
           'Edit Profile',
           style: TextStyle(
-            color: Color(0xFF1E293B),
+            color: headingColor,
             fontSize: 18,
             fontWeight: FontWeight.w800,
           ),
@@ -781,7 +819,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF2563EB),
+                backgroundColor: accent,
                 foregroundColor: Colors.white,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -819,20 +857,20 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: cardBg,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                        border: Border.all(color: borderColor),
                       ),
                       child: Column(
                         children: [
                           Row(
-                            children: const [
-                              Icon(Icons.person, color: Color(0xFF2563EB), size: 16),
-                              SizedBox(width: 4),
+                            children: [
+                              Icon(Icons.person, color: accent, size: 16),
+                              const SizedBox(width: 4),
                               Text(
                                 'Profile Picture',
                                 style: TextStyle(
-                                  color: Color(0xFF1E293B),
+                                  color: headingColor,
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -847,12 +885,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             children: [
                               CircleAvatar(
                                 radius: 36,
-                                backgroundColor: const Color(0xFFEFF6FF),
+                                backgroundColor: isDark ? elevatedBg : const Color(0xFFEFF6FF),
                                 backgroundImage: _previewBytes != null
                                     ? MemoryImage(_previewBytes!)
                                     : _getExistingAvatarProvider(widget.admin.photoURL),
                                 child: (_previewBytes == null && _getExistingAvatarProvider(widget.admin.photoURL) == null)
-                                    ? const Icon(Icons.person, size: 36, color: Color(0xFF94A3B8))
+                                    ? Icon(Icons.person, size: 36, color: subColor)
                                     : null,
                               ),
                               GestureDetector(
@@ -860,9 +898,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 child: Container(
                                   padding: const EdgeInsets.all(4),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF2563EB),
+                                    color: accent,
                                     shape: BoxShape.circle,
-                                    border: Border.all(color: Colors.white, width: 2),
+                                    border: Border.all(color: cardBg, width: 2),
                                   ),
                                   child: const Icon(Icons.camera_alt, color: Colors.white, size: 10),
                                 ),
@@ -877,14 +915,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             height: 32,
                             child: OutlinedButton.icon(
                               style: OutlinedButton.styleFrom(
-                                side: const BorderSide(color: Color(0xFF2563EB)),
+                                side: BorderSide(color: accent),
                                 padding: EdgeInsets.zero,
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                               ),
-                              icon: const Icon(Icons.photo_library_outlined, size: 14, color: Color(0xFF2563EB)),
-                              label: const Text(
+                              icon: Icon(Icons.photo_library_outlined, size: 14, color: accent),
+                              label: Text(
                                 'Change Photo',
-                                style: TextStyle(color: Color(0xFF2563EB), fontSize: 11, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: accent, fontSize: 11, fontWeight: FontWeight.bold),
                               ),
                               onPressed: _showImageSourceDialog,
                             ),
@@ -897,14 +935,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             height: 32,
                             child: OutlinedButton.icon(
                               style: OutlinedButton.styleFrom(
-                                side: const BorderSide(color: Color(0xFFFCA5A5)),
+                                side: BorderSide(
+                                  color: AppTheme.errorText(context).withValues(alpha: 0.5),
+                                ),
                                 padding: EdgeInsets.zero,
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                               ),
-                              icon: const Icon(Icons.delete_outline_rounded, size: 14, color: Color(0xFFEF4444)),
-                              label: const Text(
+                              icon: Icon(Icons.delete_outline_rounded, size: 14, color: AppTheme.errorText(context)),
+                              label: Text(
                                 'Remove Photo',
-                                style: TextStyle(color: Color(0xFFEF4444), fontSize: 11, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: AppTheme.errorText(context), fontSize: 11, fontWeight: FontWeight.bold),
                               ),
                               onPressed: _removePhoto,
                             ),
@@ -921,21 +961,21 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: cardBg,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                        border: Border.all(color: borderColor),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.image_outlined, color: Color(0xFF2563EB), size: 16),
+                              Icon(Icons.image_outlined, color: accent, size: 16),
                               const SizedBox(width: 4),
-                              const Text(
+                              Text(
                                 'Banner Image',
                                 style: TextStyle(
-                                  color: Color(0xFF1E293B),
+                                  color: headingColor,
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -944,18 +984,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFFEE2E2),
+                                  color: AppTheme.errorBg(context),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
-                                  children: const [
-                                    Icon(Icons.lock, color: Color(0xFFEF4444), size: 10),
-                                    SizedBox(width: 2),
+                                  children: [
+                                    Icon(Icons.lock, color: AppTheme.errorText(context), size: 10),
+                                    const SizedBox(width: 2),
                                     Text(
                                       'Fixed',
                                       style: TextStyle(
-                                        color: Color(0xFFEF4444),
+                                        color: AppTheme.errorText(context),
                                         fontSize: 9,
                                         fontWeight: FontWeight.bold,
                                       ),
@@ -976,18 +1016,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               fit: BoxFit.cover,
                               errorBuilder: (ctx, _, __) => Container(
                                 height: 84,
-                                color: const Color(0xFFE2E8F0),
-                                child: const Center(
-                                  child: Icon(Icons.school, color: Color(0xFF94A3B8), size: 28),
+                                color: elevatedBg,
+                                child: Center(
+                                  child: Icon(Icons.school, color: subColor, size: 28),
                                 ),
                               ),
                             ),
                           ),
                           const SizedBox(height: 8),
-                          const Center(
+                          Center(
                             child: Text(
                               'NTTF Campus Building',
-                              style: TextStyle(color: Color(0xFF94A3B8), fontSize: 10, fontWeight: FontWeight.w500),
+                              style: TextStyle(color: subColor, fontSize: 10, fontWeight: FontWeight.w500),
                             ),
                           ),
                         ],
@@ -1000,11 +1040,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               const SizedBox(height: 20),
 
               // Field 1: Admin Name
-              _buildFieldLabel(Icons.person, 'Admin Name'),
+              _buildFieldLabel(Icons.person, 'Admin Name', context),
               const SizedBox(height: 6),
               TextFormField(
                 controller: _nameController,
-                decoration: _buildInputDecoration('Enter Admin full name'),
+                style: TextStyle(color: headingColor, fontSize: 14),
+                decoration: _buildInputDecoration(context, 'Enter Admin full name'),
                 validator: (val) => val == null || val.trim().isEmpty ? 'Admin Name is required' : null,
               ),
 
@@ -1013,23 +1054,23 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               // Field 2: Admin Branch (Fixed)
               Row(
                 children: [
-                  const Icon(Icons.account_tree_outlined, color: Color(0xFF2563EB), size: 16),
+                  Icon(Icons.account_tree_outlined, color: accent, size: 16),
                   const SizedBox(width: 6),
-                  const Text(
+                  Text(
                     'Admin Branch',
                     style: TextStyle(
-                      color: Color(0xFF1E293B),
+                      color: headingColor,
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(width: 6),
-                  const Icon(Icons.lock, color: Color(0xFFEF4444), size: 12),
+                  Icon(Icons.lock, color: AppTheme.errorText(context), size: 12),
                   const SizedBox(width: 2),
-                  const Text(
+                  Text(
                     'Fixed',
                     style: TextStyle(
-                      color: Color(0xFFEF4444),
+                      color: AppTheme.errorText(context),
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                     ),
@@ -1039,9 +1080,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               const SizedBox(height: 6),
               TextFormField(
                 controller: _branchController,
+                style: TextStyle(color: subColor, fontSize: 14),
                 readOnly: true,
-                decoration: _buildInputDecoration('BTC').copyWith(
-                  fillColor: const Color(0xFFF1F5F9),
+                decoration: _buildInputDecoration(context, 'BTC').copyWith(
+                  fillColor: isDark ? AppConstants.darkBgSecondary : const Color(0xFFF1F5F9),
                   filled: true,
                 ),
               ),
@@ -1049,24 +1091,26 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               const SizedBox(height: 16),
 
               // Field 3: Admin Phone
-              _buildFieldLabel(Icons.phone, 'Admin Phone'),
+              _buildFieldLabel(Icons.phone, 'Admin Phone', context),
               const SizedBox(height: 6),
               TextFormField(
                 controller: _phoneController,
+                style: TextStyle(color: headingColor, fontSize: 14),
                 keyboardType: TextInputType.phone,
-                decoration: _buildInputDecoration('+91 8088400510'),
+                decoration: _buildInputDecoration(context, '+91 8088400510'),
               ),
 
               const SizedBox(height: 16),
 
               // Field 4: Admin Email (Readonly)
-              _buildFieldLabel(Icons.email, 'Admin Email'),
+              _buildFieldLabel(Icons.email, 'Admin Email', context),
               const SizedBox(height: 6),
               TextFormField(
                 controller: _emailController,
+                style: TextStyle(color: subColor, fontSize: 14),
                 readOnly: true,
-                decoration: _buildInputDecoration('gurugokul227@gmail.com').copyWith(
-                  fillColor: const Color(0xFFF1F5F9),
+                decoration: _buildInputDecoration(context, 'gurugokul227@gmail.com').copyWith(
+                  fillColor: isDark ? AppConstants.darkBgSecondary : const Color(0xFFF1F5F9),
                   filled: true,
                 ),
               ),
@@ -1079,7 +1123,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 height: 48,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF2563EB),
+                    backgroundColor: accent,
                     foregroundColor: Colors.white,
                     elevation: 0,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -1107,15 +1151,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     );
   }
 
-  Widget _buildFieldLabel(IconData icon, String label) {
+  Widget _buildFieldLabel(IconData icon, String label, BuildContext context) {
     return Row(
       children: [
-        Icon(icon, color: const Color(0xFF2563EB), size: 16),
+        Icon(icon, color: AppTheme.accentBlue(context), size: 16),
         const SizedBox(width: 6),
         Text(
           label,
-          style: const TextStyle(
-            color: Color(0xFF1E293B),
+          style: TextStyle(
+            color: AppTheme.headingText(context),
             fontSize: 13,
             fontWeight: FontWeight.bold,
           ),
@@ -1124,22 +1168,28 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     );
   }
 
-  InputDecoration _buildInputDecoration(String hint) {
+  InputDecoration _buildInputDecoration(BuildContext context, String hint) {
+    final borderColor = AppTheme.borderSubtle(context);
+    final subColor = AppTheme.secondaryText(context);
+    final accent = AppTheme.accentBlue(context);
+    final fieldBg = AppTheme.isDark(context) ? AppConstants.darkBgSecondary : Colors.white;
     return InputDecoration(
+      filled: true,
+      fillColor: fieldBg,
       hintText: hint,
-      hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+      hintStyle: TextStyle(color: subColor, fontSize: 13),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+        borderSide: BorderSide(color: borderColor),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+        borderSide: BorderSide(color: borderColor),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: Color(0xFF2563EB), width: 1.6),
+        borderSide: BorderSide(color: accent, width: 1.6),
       ),
     );
   }

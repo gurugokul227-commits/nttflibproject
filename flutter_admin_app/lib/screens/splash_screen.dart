@@ -8,6 +8,7 @@ import '../config/app_constants.dart';
 import '../providers/auth_provider.dart';
 import '../providers/theme_provider.dart';
 import '../providers/language_provider.dart';
+import '../services/app_lock_controller.dart';
 import '../services/app_update_service.dart';
 import '../widgets/app_update_dialog.dart';
 
@@ -143,6 +144,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     if (!mounted) return;
 
     if (isLoggedIn && auth.isAuthenticated) {
+      AppLockController.instance.setUserSessionActive(true);
       final themeProv = context.read<ThemeProvider>();
       if (auth.currentAdmin != null) {
         themeProv.setAdminUid(auth.currentAdmin!.uid);
@@ -154,12 +156,15 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
       final biometrics = prefs.getBool('admin_biometrics_enabled') ?? false;
 
       if (!mounted) return;
-      if (pin.isNotEmpty || biometrics) {
+      if (pin.isNotEmpty || (!kIsWeb && biometrics)) {
+        AppLockController.instance.markLockScreenShown();
         Navigator.pushReplacementNamed(context, '/lock');
       } else {
+        AppLockController.instance.markUnlocked();
         Navigator.pushReplacementNamed(context, '/dashboard');
       }
     } else {
+      AppLockController.instance.setUserSessionActive(false);
       Navigator.pushReplacementNamed(context, '/login');
     }
   }
@@ -177,8 +182,15 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = isDark ? AppConstants.darkBgMain : Colors.white;
+    final surfaceBg = isDark ? AppConstants.darkCard : Colors.white;
+    final titleColor = isDark ? AppConstants.darkTextPrimary : const Color(0xFF1E293B);
+    final subColor = isDark ? AppConstants.darkTextSecondary : const Color(0xFF64748B);
+    final mottoColor = isDark ? AppConstants.darkTextSecondary : const Color(0xFF94A3B8);
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: scaffoldBg,
       body: SafeArea(
         child: SizedBox.expand(
           child: Column(
@@ -203,7 +215,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                             Container(
                               constraints: const BoxConstraints(maxWidth: 320, maxHeight: 240),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: surfaceBg,
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               clipBehavior: Clip.antiAlias,
@@ -216,15 +228,20 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                             Container(
                               padding: const EdgeInsets.all(20),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: surfaceBg,
                                 borderRadius: BorderRadius.circular(24),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppConstants.royalBlue.withValues(alpha: 0.12),
-                                    blurRadius: 24,
-                                    offset: const Offset(0, 8),
-                                  ),
-                                ],
+                                border: isDark
+                                    ? Border.all(color: AppConstants.darkBorder)
+                                    : null,
+                                boxShadow: isDark
+                                    ? null
+                                    : [
+                                        BoxShadow(
+                                          color: AppConstants.royalBlue.withValues(alpha: 0.12),
+                                          blurRadius: 24,
+                                          offset: const Offset(0, 8),
+                                        ),
+                                      ],
                               ),
                               child: Image.asset(
                                 'assets/images/LOGO.png',
@@ -237,10 +254,10 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                           const SizedBox(height: 28),
 
                           // App Title
-                          const Text(
+                          Text(
                             'NTTF BookSphere',
                             style: TextStyle(
-                              color: Color(0xFF1E293B),
+                              color: titleColor,
                               fontSize: 26,
                               fontWeight: FontWeight.w800,
                               letterSpacing: 0.4,
@@ -261,19 +278,21 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                           const SizedBox(height: 36),
 
                           // Clean modern circular progress
-                          const SizedBox(
+                          SizedBox(
                             width: 28,
                             height: 28,
                             child: CircularProgressIndicator(
                               strokeWidth: 3,
-                              valueColor: AlwaysStoppedAnimation<Color>(AppConstants.royalBlue),
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                isDark ? AppConstants.darkAccentBlue : AppConstants.royalBlue,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 14),
-                          const Text(
+                          Text(
                             'Loading library services...',
                             style: TextStyle(
-                              color: Color(0xFF64748B),
+                              color: subColor,
                               fontSize: 13,
                               fontWeight: FontWeight.w500,
                             ),
@@ -297,10 +316,10 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                       errorBuilder: (_, __, ___) => const SizedBox.shrink(),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
+                    Text(
                       'Securing your future with your own hands',
                       style: TextStyle(
-                        color: Color(0xFF94A3B8),
+                        color: mottoColor,
                         fontSize: 11,
                         fontWeight: FontWeight.w500,
                       ),

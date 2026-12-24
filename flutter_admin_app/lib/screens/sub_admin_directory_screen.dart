@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../config/app_constants.dart';
 import '../models/sub_admin_user.dart';
 import '../providers/users_provider.dart';
+import '../theme/app_theme.dart';
 import '../widgets/custom_app_bar.dart';
 import '../widgets/custom_bottom_nav.dart';
 import '../widgets/custom_nav_drawer.dart';
@@ -25,13 +26,18 @@ class _SubAdminDirectoryScreenState extends State<SubAdminDirectoryScreen> {
   Widget build(BuildContext context) {
     final usersProv = context.watch<UsersProvider>();
     final subsList = usersProv.subAdmins;
+    final headerBg = AppTheme.secondaryBg(context);
+    final headingColor = AppTheme.headingText(context);
+    final subColor = AppTheme.secondaryText(context);
+    final borderColor = AppTheme.borderSubtle(context);
+    final accent = AppTheme.accentBlue(context);
 
     return Scaffold(
       appBar: CustomAppBar(
         title: 'Sub Admin Directory',
         actions: [
           IconButton(
-            icon: const Icon(Icons.person_add_rounded, color: AppConstants.royalBlue),
+            icon: Icon(Icons.person_add_rounded, color: accent),
             tooltip: 'Add Sub Admin',
             onPressed: () => _openAddSubAdminDialog(context),
           ),
@@ -40,7 +46,7 @@ class _SubAdminDirectoryScreenState extends State<SubAdminDirectoryScreen> {
       drawer: const CustomNavDrawer(currentRoute: '/sub-admins'),
       bottomNavigationBar: const CustomBottomNav(currentIndex: 2),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: AppConstants.royalBlue,
+        backgroundColor: accent,
         icon: const Icon(Icons.shield_rounded, color: Colors.white),
         label: const Text('Add Sub Admin', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         onPressed: () => _openAddSubAdminDialog(context),
@@ -49,7 +55,7 @@ class _SubAdminDirectoryScreenState extends State<SubAdminDirectoryScreen> {
         children: [
           // Top Navigation Tabs
           Container(
-            color: Colors.white,
+            color: headerBg,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
               children: [
@@ -64,16 +70,20 @@ class _SubAdminDirectoryScreenState extends State<SubAdminDirectoryScreen> {
 
           // Search Box
           Container(
-            color: Colors.white,
+            decoration: BoxDecoration(
+              color: headerBg,
+              border: Border(bottom: BorderSide(color: borderColor)),
+            ),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: TextField(
               onChanged: (val) => usersProv.setSearchQuery(val),
+              style: TextStyle(color: headingColor, fontSize: 14),
               decoration: InputDecoration(
                 hintText: 'Search sub admin name, email, course...',
-                prefixIcon: const Icon(Icons.search_rounded, color: AppConstants.textMuted),
+                prefixIcon: Icon(Icons.search_rounded, color: subColor),
                 suffixIcon: usersProv.searchQuery.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.clear_rounded, size: 18),
+                        icon: Icon(Icons.clear_rounded, size: 18, color: subColor),
                         onPressed: () => usersProv.setSearchQuery(''),
                       )
                     : null,
@@ -85,12 +95,12 @@ class _SubAdminDirectoryScreenState extends State<SubAdminDirectoryScreen> {
           // Sub Admins List
           Expanded(
             child: usersProv.isLoading
-                ? const Center(child: CircularProgressIndicator(color: AppConstants.royalBlue))
+                ? Center(child: CircularProgressIndicator(color: accent))
                 : subsList.isEmpty
-                    ? const Center(
+                    ? Center(
                         child: Text(
                           'No sub-admins found',
-                          style: TextStyle(color: AppConstants.textMuted, fontSize: 14),
+                          style: TextStyle(color: subColor, fontSize: 14),
                         ),
                       )
                     : ListView.builder(
@@ -108,18 +118,25 @@ class _SubAdminDirectoryScreenState extends State<SubAdminDirectoryScreen> {
   }
 
   Widget _buildNavTab(BuildContext context, String title, bool isSelected, VoidCallback onTap) {
+    final isDark = AppTheme.isDark(context);
+    final accent = AppTheme.accentBlue(context);
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected ? AppConstants.royalBlue : const Color(0xFFF1F5F9),
+          color: isSelected
+              ? accent
+              : (isDark ? AppConstants.darkElevated : const Color(0xFFF1F5F9)),
           borderRadius: BorderRadius.circular(20),
+          border: isDark && !isSelected
+              ? Border.all(color: AppConstants.darkBorder)
+              : null,
         ),
         child: Text(
           title,
           style: TextStyle(
-            color: isSelected ? Colors.white : AppConstants.textMain,
+            color: isSelected ? Colors.white : AppTheme.primaryText(context),
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
             fontSize: 12,
           ),
@@ -130,14 +147,22 @@ class _SubAdminDirectoryScreenState extends State<SubAdminDirectoryScreen> {
 
   Widget _buildSubAdminCard(BuildContext context, SubAdminUser sub, UsersProvider provider) {
     final isPasswordRevealed = _revealedPasswords.contains(sub.id);
+    final isDark = AppTheme.isDark(context);
+    final cardBg = AppTheme.cardSurface(context);
+    final borderColor = isDark ? AppConstants.darkBorder : const Color(0xFFE9EDF7);
+    final headingColor = AppTheme.headingText(context);
+    final bodyColor = AppTheme.primaryText(context);
+    final subColor = AppTheme.secondaryText(context);
+    final accent = AppTheme.accentBlue(context);
+    final purple = isDark ? const Color(0xFFA78BFA) : AppConstants.statusPurple;
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 6),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE9EDF7)),
+        border: Border.all(color: borderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -146,11 +171,11 @@ class _SubAdminDirectoryScreenState extends State<SubAdminDirectoryScreen> {
             children: [
               CircleAvatar(
                 radius: 22,
-                backgroundColor: AppConstants.statusPurple.withOpacity(0.12),
+                backgroundColor: purple.withValues(alpha: 0.14),
                 child: Text(
                   sub.name.isNotEmpty ? sub.name[0].toUpperCase() : 'S',
-                  style: const TextStyle(
-                    color: AppConstants.statusPurple,
+                  style: TextStyle(
+                    color: purple,
                     fontWeight: FontWeight.bold,
                     fontSize: 18,
                   ),
@@ -163,8 +188,8 @@ class _SubAdminDirectoryScreenState extends State<SubAdminDirectoryScreen> {
                   children: [
                     Text(
                       sub.name,
-                      style: const TextStyle(
-                        color: AppConstants.textDark,
+                      style: TextStyle(
+                        color: headingColor,
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                       ),
@@ -174,7 +199,7 @@ class _SubAdminDirectoryScreenState extends State<SubAdminDirectoryScreen> {
                     const SizedBox(height: 2),
                     Text(
                       sub.email,
-                      style: const TextStyle(color: AppConstants.textMuted, fontSize: 12),
+                      style: TextStyle(color: subColor, fontSize: 12),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -184,20 +209,20 @@ class _SubAdminDirectoryScreenState extends State<SubAdminDirectoryScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: AppConstants.royalBlue.withOpacity(0.12),
+                  color: accent.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
                   sub.courseCode,
-                  style: const TextStyle(
-                    color: AppConstants.royalBlue,
+                  style: TextStyle(
+                    color: accent,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.visibility_outlined, color: AppConstants.royalBlue, size: 20),
+                icon: Icon(Icons.visibility_outlined, color: accent, size: 20),
                 tooltip: 'View Users',
                 onPressed: () {
                   Navigator.push(
@@ -207,7 +232,8 @@ class _SubAdminDirectoryScreenState extends State<SubAdminDirectoryScreen> {
                 },
               ),
               PopupMenuButton<String>(
-                icon: const Icon(Icons.more_vert_rounded, color: AppConstants.textMuted, size: 20),
+                icon: Icon(Icons.more_vert_rounded, color: subColor, size: 20),
+                color: isDark ? AppConstants.darkElevated : Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 onSelected: (val) async {
                   if (val == 'edit') {
@@ -232,23 +258,37 @@ class _SubAdminDirectoryScreenState extends State<SubAdminDirectoryScreen> {
                   }
                 },
                 itemBuilder: (ctx) => [
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'edit',
                     child: Row(
                       children: [
-                        Icon(Icons.edit_outlined, color: AppConstants.royalBlue, size: 18),
-                        SizedBox(width: 10),
-                        Text('Edit Sub Admin', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                        Icon(Icons.edit_outlined, color: accent, size: 18),
+                        const SizedBox(width: 10),
+                        Text(
+                          'Edit Sub Admin',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: headingColor,
+                          ),
+                        ),
                       ],
                     ),
                   ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'delete',
                     child: Row(
                       children: [
-                        Icon(Icons.delete_outline_rounded, color: AppConstants.statusRed, size: 18),
-                        SizedBox(width: 10),
-                        Text('Delete Sub Admin', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppConstants.statusRed)),
+                        Icon(Icons.delete_outline_rounded, color: AppTheme.errorText(ctx), size: 18),
+                        const SizedBox(width: 10),
+                        Text(
+                          'Delete Sub Admin',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: AppTheme.errorText(ctx),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -256,15 +296,15 @@ class _SubAdminDirectoryScreenState extends State<SubAdminDirectoryScreen> {
               ),
             ],
           ),
-          const Divider(height: 18),
+          Divider(height: 18, color: borderColor),
           Row(
             children: [
-              const Icon(Icons.lock_outline_rounded, size: 14, color: AppConstants.textMuted),
+              Icon(Icons.lock_outline_rounded, size: 14, color: subColor),
               const SizedBox(width: 6),
               Text(
                 'Password: ${isPasswordRevealed ? sub.password : '••••••••'}',
-                style: const TextStyle(
-                  color: AppConstants.textMain,
+                style: TextStyle(
+                  color: bodyColor,
                   fontSize: 12,
                   fontFamily: 'monospace',
                   fontWeight: FontWeight.w600,
@@ -283,8 +323,8 @@ class _SubAdminDirectoryScreenState extends State<SubAdminDirectoryScreen> {
                 },
                 child: Text(
                   isPasswordRevealed ? 'Hide' : 'Reveal',
-                  style: const TextStyle(
-                    color: AppConstants.royalBlue,
+                  style: TextStyle(
+                    color: accent,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),

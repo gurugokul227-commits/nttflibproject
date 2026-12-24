@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 import '../config/app_constants.dart';
 import '../providers/auth_provider.dart';
 import '../providers/language_provider.dart';
+import '../services/app_lock_controller.dart';
 import '../services/pwa_service.dart';
+import '../theme/app_theme.dart';
 import 'user_avatar.dart';
 
 class CustomNavDrawer extends StatelessWidget {
@@ -20,9 +22,10 @@ class CustomNavDrawer extends StatelessWidget {
     final auth = context.watch<AuthProvider>();
     final admin = auth.currentAdmin;
     final lang = context.watch<LanguageProvider>();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final drawerBg = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final dividerColor = isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9);
+    final isDark = AppTheme.isDark(context);
+    final drawerBg = isDark ? AppConstants.darkBgSecondary : Colors.white;
+    final dividerColor = isDark ? AppConstants.darkBorder : const Color(0xFFF1F5F9);
+    final accent = AppTheme.accentBlue(context);
 
     return Drawer(
       backgroundColor: drawerBg,
@@ -38,9 +41,12 @@ class CustomNavDrawer extends StatelessWidget {
             // Admin Profile Header Card
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
-              decoration: const BoxDecoration(
-                color: AppConstants.royalBlue,
-                borderRadius: BorderRadius.only(
+              decoration: BoxDecoration(
+                color: isDark ? AppConstants.darkCard : AppConstants.royalBlue,
+                border: isDark
+                    ? const Border(bottom: BorderSide(color: AppConstants.darkBorder))
+                    : null,
+                borderRadius: const BorderRadius.only(
                   topRight: Radius.circular(20),
                 ),
               ),
@@ -218,16 +224,16 @@ class CustomNavDrawer extends StatelessWidget {
                         return Container(
                           margin: const EdgeInsets.symmetric(vertical: 4),
                           decoration: BoxDecoration(
-                            color: AppConstants.royalBlue.withValues(alpha: 0.08),
+                            color: accent.withValues(alpha: isDark ? 0.14 : 0.08),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: ListTile(
                             dense: true,
-                            leading: const Icon(Icons.install_mobile_rounded, color: AppConstants.royalBlue, size: 22),
-                            title: const Text(
+                            leading: Icon(Icons.install_mobile_rounded, color: accent, size: 22),
+                            title: Text(
                               'Install BookSphere App',
                               style: TextStyle(
-                                color: AppConstants.royalBlue,
+                                color: accent,
                                 fontWeight: FontWeight.w700,
                                 fontSize: 14,
                               ),
@@ -260,6 +266,7 @@ class CustomNavDrawer extends StatelessWidget {
                   ),
                 ),
                 onTap: () async {
+                  AppLockController.instance.setUserSessionActive(false);
                   await auth.signOut();
                   if (context.mounted) {
                     Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
@@ -282,26 +289,25 @@ class CustomNavDrawer extends StatelessWidget {
     Widget? trailing,
   }) {
     final isSelected = currentRoute == route;
-    final textColor = isDark ? Colors.white : AppConstants.textDark;
-    final unselectedIconColor = isDark ? const Color(0xFF94A3B8) : AppConstants.textMain;
+    final textColor = isDark ? AppConstants.darkTextPrimary : AppConstants.textDark;
+    final unselectedIconColor = isDark ? AppConstants.darkTextSecondary : AppConstants.textMain;
+    final accent = AppTheme.accentBlue(context);
 
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 2),
-      decoration: BoxDecoration(
-        color: isSelected ? AppConstants.royalBlue.withValues(alpha: isDark ? 0.25 : 0.1) : Colors.transparent,
-        borderRadius: BorderRadius.circular(10),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
       child: ListTile(
         dense: true,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        tileColor: isSelected ? accent.withValues(alpha: isDark ? 0.16 : 0.1) : null,
         leading: Icon(
           icon,
-          color: isSelected ? AppConstants.royalBlue : unselectedIconColor,
+          color: isSelected ? accent : unselectedIconColor,
           size: 22,
         ),
         title: Text(
           title,
           style: TextStyle(
-            color: isSelected ? AppConstants.royalBlue : textColor,
+            color: isSelected ? accent : textColor,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
             fontSize: 14,
           ),
@@ -325,8 +331,9 @@ class CustomNavDrawer extends StatelessWidget {
     required bool isDark,
     required List<Widget> children,
   }) {
-    final textColor = isDark ? Colors.white : AppConstants.textDark;
-    final unselectedIconColor = isDark ? const Color(0xFF94A3B8) : AppConstants.textMain;
+    final textColor = isDark ? AppConstants.darkTextPrimary : AppConstants.textDark;
+    final unselectedIconColor = isDark ? AppConstants.darkTextSecondary : AppConstants.textMain;
+    final accent = AppTheme.accentBlue(context);
 
     return Theme(
       data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
@@ -335,13 +342,13 @@ class CustomNavDrawer extends StatelessWidget {
         dense: true,
         leading: Icon(
           icon,
-          color: isCurrentParent ? AppConstants.royalBlue : unselectedIconColor,
+          color: isCurrentParent ? accent : unselectedIconColor,
           size: 22,
         ),
         title: Text(
           title,
           style: TextStyle(
-            color: isCurrentParent ? AppConstants.royalBlue : textColor,
+            color: isCurrentParent ? accent : textColor,
             fontWeight: isCurrentParent ? FontWeight.w700 : FontWeight.w500,
             fontSize: 14,
           ),
@@ -354,26 +361,25 @@ class CustomNavDrawer extends StatelessWidget {
 
   Widget _buildSubNavItem(BuildContext context, String title, String route, bool isDark) {
     final isSelected = currentRoute == route;
-    final textColor = isDark ? const Color(0xFFCBD5E1) : const Color(0xFF475569);
+    final textColor = isDark ? AppConstants.darkTextSecondary : const Color(0xFF475569);
+    final accent = AppTheme.accentBlue(context);
 
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 1),
-      decoration: BoxDecoration(
-        color: isSelected ? AppConstants.royalBlue.withValues(alpha: isDark ? 0.25 : 0.1) : Colors.transparent,
-        borderRadius: BorderRadius.circular(8),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 1),
       child: ListTile(
         dense: true,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        tileColor: isSelected ? accent.withValues(alpha: isDark ? 0.16 : 0.1) : null,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
         leading: Icon(
           Icons.circle,
           size: 8,
-          color: isSelected ? AppConstants.royalBlue : (isDark ? const Color(0xFF64748B) : AppConstants.textMuted),
+          color: isSelected ? accent : (isDark ? AppConstants.darkTextSecondary : AppConstants.textMuted),
         ),
         title: Text(
           title,
           style: TextStyle(
-            color: isSelected ? AppConstants.royalBlue : textColor,
+            color: isSelected ? accent : textColor,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
             fontSize: 13,
           ),

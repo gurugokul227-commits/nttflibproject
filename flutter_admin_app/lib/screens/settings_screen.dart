@@ -1,15 +1,18 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:local_auth/local_auth.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../config/app_constants.dart';
 import '../models/admin_user.dart';
 import '../providers/ai_assistant_provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/theme_provider.dart';
 import '../providers/language_provider.dart';
+import '../services/app_lock_controller.dart';
+import '../services/biometric_service.dart';
 import '../services/pwa_service.dart';
+import '../theme/app_theme.dart';
 import '../widgets/custom_app_bar.dart';
 import '../widgets/custom_bottom_nav.dart';
 import '../widgets/custom_nav_drawer.dart';
@@ -19,14 +22,23 @@ import '../widgets/app_update_dialog.dart';
 import 'admin_profile_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+  final BiometricService? biometricService;
+  final bool? isWebOverride;
+
+  const SettingsScreen({
+    super.key,
+    this.biometricService,
+    this.isWebOverride,
+  });
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  final LocalAuthentication _localAuth = LocalAuthentication();
+  BiometricService get _biometricService =>
+      widget.biometricService ?? BiometricService.instance;
+  bool get _isWeb => widget.isWebOverride ?? kIsWeb;
 
   // App Security (PIN & Biometrics)
   bool _pinEnabled = false;
@@ -122,80 +134,104 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final pinController = TextEditingController();
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Row(
-          children: const [
-            Icon(Icons.lock_outline_rounded, color: Color(0xFF2563EB)),
-            SizedBox(width: 8),
-            Text('Set 6-Digit PIN', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Enter a 6-digit numeric PIN to secure NTTF BookSphere. This PIN will be saved in Firebase and requested when opening the app.',
-              style: TextStyle(color: Color(0xFF64748B), fontSize: 13),
+      builder: (ctx) {
+        final subColor = AppTheme.secondaryText(ctx);
+        final accent = AppTheme.accentBlue(ctx);
+        return AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: Row(
+            children: [
+              Icon(Icons.lock_outline_rounded, color: accent),
+              const SizedBox(width: 8),
+              const Text(
+                'Set 6-Digit PIN',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+              ),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Enter a 6-digit numeric PIN to secure NTTF BookSphere. This PIN will be saved in Firebase and requested when opening the app.',
+                style: TextStyle(color: subColor, fontSize: 13),
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: pinController,
+                keyboardType: TextInputType.number,
+                maxLength: 6,
+                obscureText: true,
+                autofocus: true,
+                decoration: InputDecoration(
+                  hintText: '• • • • • •',
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text('Cancel', style: TextStyle(color: subColor)),
             ),
-            const SizedBox(height: 14),
-            TextField(
-              controller: pinController,
-              keyboardType: TextInputType.number,
-              maxLength: 6,
-              obscureText: true,
-              autofocus: true,
-              decoration: InputDecoration(
-                hintText: '• • • • • •',
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: accent,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              onPressed: () async {
+                final pin = pinController.text.trim();
+                if (pin.length != 6 || int.tryParse(pin) == null) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('PIN must be exactly 6 numeric digits!'),
+                    ),
+                  );
+                  return;
+                }
+
+                await _savePreference('admin_pin_code', pin);
+                await _recordSecurityToFirestore(pin: pin);
+
+                if (!mounted) return;
+                setState(() {
+                  _savedPin = pin;
+                  _pinEnabled = true;
+                });
+
+                if (ctx.mounted) Navigator.pop(ctx);
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: const Text(
+                        '✅ 6-digit PIN saved locally & recorded in Firebase!',
+                      ),
+                      backgroundColor: AppTheme.isDark(context)
+                          ? const Color(0xFF065F46)
+                          : const Color(0xFF10B981),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                }
+              },
+              child: const Text(
+                'Enable PIN',
+                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
               ),
             ),
           ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: Color(0xFF64748B))),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF2563EB),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            ),
-            onPressed: () async {
-              final pin = pinController.text.trim();
-              if (pin.length != 6 || int.tryParse(pin) == null) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('PIN must be exactly 6 numeric digits!')),
-                );
-                return;
-              }
-
-              await _savePreference('admin_pin_code', pin);
-              await _recordSecurityToFirestore(pin: pin);
-
-              setState(() {
-                _savedPin = pin;
-                _pinEnabled = true;
-              });
-
-              if (ctx.mounted) Navigator.pop(ctx);
-              if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('✅ 6-digit PIN saved locally & recorded in Firebase!'),
-                    backgroundColor: Color(0xFF10B981),
-                    behavior: SnackBarBehavior.floating,
-                  ),
-                );
-              }
-            },
-            child: const Text('Enable PIN', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -220,12 +256,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _handleToggleBiometrics(bool val) async {
-    if (kIsWeb) {
+    if (_isWeb) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Fingerprint lock is available on Android mobile devices. Use a 6-digit PIN on Web.'),
-            backgroundColor: Color(0xFF2563EB),
+          SnackBar(
+            content: const Text(
+              'Fingerprint lock is available on Android mobile devices. Use a 6-digit PIN on Web.',
+            ),
+            backgroundColor: AppTheme.accentBlue(context),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -234,18 +272,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
 
     if (val) {
-      // Check if device supports biometrics
-      final canCheck = await _localAuth.canCheckBiometrics || await _localAuth.isDeviceSupported();
-      if (!canCheck) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Fingerprint or Biometrics is not supported on this device.'),
-              backgroundColor: Color(0xFFEF4444),
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
-        }
+      final result = await _biometricService.verifyForEnrollment();
+      if (!mounted) return;
+      if (!result.isSuccess) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(result.message),
+            backgroundColor: const Color(0xFFEF4444),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
         return;
       }
     }
@@ -257,10 +293,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(val
-              ? '✅ Fingerprint Lock enabled and recorded in Firebase!'
-              : 'Fingerprint Lock disabled.'),
-          backgroundColor: val ? const Color(0xFF10B981) : const Color(0xFF64748B),
+          content: Text(
+            val
+                ? 'Fingerprint Lock enabled after biometric verification.'
+                : 'Fingerprint Lock disabled.',
+          ),
+          backgroundColor: val ? const Color(0xFF10B981) : const Color(0xFF475569),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -270,87 +308,137 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _showAboutDialogCustom() {
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: const Color(0xFFEFF6FF),
-                borderRadius: BorderRadius.circular(10),
+      builder: (ctx) {
+        final headingColor = AppTheme.headingText(ctx);
+        final subColor = AppTheme.secondaryText(ctx);
+        final accent = AppTheme.accentBlue(ctx);
+        return AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(Icons.school, color: accent),
               ),
-              child: const Icon(Icons.school, color: Color(0xFF2563EB)),
-            ),
-            const SizedBox(width: 10),
-            const Text('NTTF Book Sphere', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Digital Library Management System designed and engineered for NTTF Bangalore (BTC Campus).',
-              style: TextStyle(color: Color(0xFF475569), fontSize: 13, height: 1.4),
-            ),
-            const SizedBox(height: 14),
-            const Text('Project Information', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF1E293B))),
-            const SizedBox(height: 4),
-            const Text('• Version: 1.0.0 (Release)\n• Campus: NTTF Bangalore (BTC)\n• Framework: Flutter 3.47 + Firebase', style: TextStyle(color: Color(0xFF64748B), fontSize: 12)),
-            const SizedBox(height: 14),
-            const Text('Development Team', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF1E293B))),
-            const SizedBox(height: 4),
-            const Text('• Guru Gokul Reddy R\n• Siddharth P\n• Sinchana H R\n• Shreya K', style: TextStyle(color: Color(0xFF64748B), fontSize: 12)),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Close', style: TextStyle(color: Color(0xFF2563EB), fontWeight: FontWeight.bold)),
+              const SizedBox(width: 10),
+              const Text(
+                'NTTF Book Sphere',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+              ),
+            ],
           ),
-        ],
-      ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Digital Library Management System designed and engineered for NTTF Bangalore (BTC Campus).',
+                style: TextStyle(color: subColor, fontSize: 13, height: 1.4),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                'Project Information',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                  color: headingColor,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '• Version: 1.0.0 (Release)\n• Campus: NTTF Bangalore (BTC)\n• Framework: Flutter 3.47 + Firebase',
+                style: TextStyle(color: subColor, fontSize: 12),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                'Development Team',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                  color: headingColor,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '• Guru Gokul Reddy R\n• Siddharth P\n• Sinchana H R\n• Shreya K',
+                style: TextStyle(color: subColor, fontSize: 12),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(
+                'Close',
+                style: TextStyle(color: accent, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
   void _confirmSignOut() {
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Row(
-          children: const [
-            Icon(Icons.logout_rounded, color: Color(0xFFEF4444)),
-            SizedBox(width: 8),
-            Text('Sign Out', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
-          ],
-        ),
-        content: const Text(
-          'Are you sure you want to sign out of the NTTF Book Sphere Admin portal?',
-          style: TextStyle(color: Color(0xFF64748B), fontSize: 13),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: Color(0xFF64748B))),
+      builder: (ctx) {
+        final subColor = AppTheme.secondaryText(ctx);
+        return AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: const Row(
+            children: [
+              Icon(Icons.logout_rounded, color: Color(0xFFEF4444)),
+              SizedBox(width: 8),
+              Text(
+                'Sign Out',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+              ),
+            ],
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFEF4444),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          content: Text(
+            'Are you sure you want to sign out of the NTTF Book Sphere Admin portal?',
+            style: TextStyle(color: subColor, fontSize: 13),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text('Cancel', style: TextStyle(color: subColor)),
             ),
-            onPressed: () async {
-              Navigator.pop(ctx);
-              await context.read<AuthProvider>().signOut();
-              if (mounted) {
-                Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
-              }
-            },
-            child: const Text('Sign Out', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-          ),
-        ],
-      ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFEF4444),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              onPressed: () async {
+                Navigator.pop(ctx);
+                AppLockController.instance.setUserSessionActive(false);
+                await context.read<AuthProvider>().signOut();
+                if (mounted) {
+                  Navigator.pushNamedAndRemoveUntil(
+                    context,
+                    '/login',
+                    (route) => false,
+                  );
+                }
+              },
+              child: const Text(
+                'Sign Out',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -382,16 +470,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Theme.of(context).cardTheme.color ?? Colors.white,
+                color: AppTheme.cardSurface(context),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Theme.of(context).dividerColor),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.02),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+                border: Border.all(color: AppTheme.borderSubtle(context)),
+                boxShadow: AppTheme.isDark(context)
+                    ? null
+                    : [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.02),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
               ),
               child: Row(
                 children: [
@@ -407,8 +497,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         right: 0,
                         child: Container(
                           padding: const EdgeInsets.all(3),
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF2563EB),
+                          decoration: BoxDecoration(
+                            color: AppTheme.accentBlue(context),
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(Icons.camera_alt, color: Colors.white, size: 10),
@@ -426,9 +516,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             Flexible(
                               child: Text(
                                 displayName,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 15,
+                                  color: AppTheme.headingText(context),
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -437,13 +528,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFEDE9FE),
+                                color: AppTheme.isDark(context)
+                                    ? AppTheme.elevatedSurface(context)
+                                    : const Color(0xFFEDE9FE),
                                 borderRadius: BorderRadius.circular(8),
+                                border: AppTheme.isDark(context)
+                                    ? Border.all(color: AppTheme.borderSubtle(context))
+                                    : null,
                               ),
                               child: Text(
                                 branch,
-                                style: const TextStyle(
-                                  color: Color(0xFF6D28D9),
+                                style: TextStyle(
+                                  color: AppTheme.isDark(context)
+                                      ? AppTheme.accentBlue(context)
+                                      : const Color(0xFF6D28D9),
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -454,7 +552,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         const SizedBox(height: 2),
                         Text(
                           email,
-                          style: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
+                          style: TextStyle(color: AppTheme.secondaryText(context), fontSize: 12),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ],
@@ -463,7 +561,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const SizedBox(width: 8),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2563EB),
+                      backgroundColor: AppTheme.accentBlue(context),
                       foregroundColor: Colors.white,
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -581,7 +679,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Select application theme mode (Saved to Firebase):', style: TextStyle(color: Color(0xFF64748B), fontSize: 13)),
+                  Text(
+                    'Select application theme mode (Saved to Firebase):',
+                    style: TextStyle(color: AppTheme.secondaryText(context), fontSize: 13),
+                  ),
                   const SizedBox(height: 12),
                   Row(
                     children: [
@@ -666,9 +767,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Inactivity Lock Timeout', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Inactivity Lock Timeout',
+                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                            ),
+                            Text(
+                              'Re-lock after backgrounding the app',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppTheme.secondaryText(context),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                       DropdownButton<String>(
                         value: _lockTimeout,
+                        dropdownColor: AppTheme.elevatedSurface(context),
                         underline: const SizedBox(),
                         items: const [
                           DropdownMenuItem(value: 'Immediate', child: Text('Immediate')),
@@ -738,11 +857,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     width: double.infinity,
                     child: OutlinedButton(
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Color(0xFFE2E8F0)),
+                        side: BorderSide(color: AppTheme.borderSubtle(context)),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
                       onPressed: _showAboutDialogCustom,
-                      child: const Text('View Full System Credits', style: TextStyle(color: Color(0xFF2563EB), fontSize: 12, fontWeight: FontWeight.w600)),
+                      child: Text(
+                        'View Full System Credits',
+                        style: TextStyle(
+                          color: AppTheme.accentBlue(context),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                   ),
                   if (kIsWeb)
@@ -808,47 +934,62 @@ class _SettingsScreenState extends State<SettingsScreen> {
     required IconData icon,
     required Widget child,
   }) {
+    final isDark = AppTheme.isDark(context);
+    final accent = AppTheme.accentBlue(context);
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color ?? Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Theme.of(context).dividerColor),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.02),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+      child: Material(
+        color: AppTheme.cardSurface(context),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: AppTheme.borderSubtle(context)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEFF6FF),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(icon, color: const Color(0xFF2563EB), size: 18),
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? accent.withValues(alpha: 0.14)
+                          : const Color(0xFFEFF6FF),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(icon, color: accent, size: 18),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                      color: AppTheme.headingText(context),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 10),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
-                ),
-              ),
+              const SizedBox(height: 14),
+              child,
             ],
           ),
-          const SizedBox(height: 14),
-          child,
-        ],
+        ),
       ),
     );
   }
@@ -891,7 +1032,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Widget _buildThemeOption(String title, IconData icon, ThemeProvider themeProv) {
     final isSelected = themeProv.currentSetting.toLowerCase() == title.toLowerCase();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isDark = AppTheme.isDark(context);
+    final accent = AppTheme.accentBlue(context);
+    final muted = AppTheme.secondaryText(context);
     return Expanded(
       child: InkWell(
         onTap: () => themeProv.setTheme(title),
@@ -900,22 +1043,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
             color: isSelected
-                ? (isDark ? const Color(0xFF1E3A8A) : const Color(0xFFEFF6FF))
-                : (isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC)),
+                ? (isDark ? AppConstants.darkElevated : const Color(0xFFEFF6FF))
+                : (isDark ? AppConstants.darkBgSecondary : const Color(0xFFF8FAFC)),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: isSelected ? const Color(0xFF2563EB) : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
+              color: isSelected ? accent : AppTheme.borderSubtle(context),
               width: isSelected ? 1.5 : 1,
             ),
           ),
           child: Column(
             children: [
-              Icon(icon, color: isSelected ? (isDark ? const Color(0xFF60A5FA) : const Color(0xFF2563EB)) : const Color(0xFF64748B), size: 20),
+              Icon(icon, color: isSelected ? accent : muted, size: 20),
               const SizedBox(height: 6),
               Text(
                 title,
                 style: TextStyle(
-                  color: isSelected ? (isDark ? const Color(0xFF60A5FA) : const Color(0xFF2563EB)) : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
+                  color: isSelected ? accent : muted,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                   fontSize: 12,
                 ),
@@ -928,6 +1071,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _buildNavActionTile(String title, IconData icon, VoidCallback onTap) {
+    final subColor = AppTheme.secondaryText(context);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
@@ -938,12 +1082,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
           children: [
             Row(
               children: [
-                Icon(icon, size: 18, color: const Color(0xFF64748B)),
+                Icon(icon, size: 18, color: subColor),
                 const SizedBox(width: 10),
                 Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
               ],
             ),
-            const Icon(Icons.chevron_right_rounded, size: 18, color: Color(0xFF94A3B8)),
+            Icon(Icons.chevron_right_rounded, size: 18, color: subColor),
           ],
         ),
       ),
@@ -954,8 +1098,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: const TextStyle(fontSize: 13, color: Color(0xFF64748B))),
-        Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+        Text(label, style: TextStyle(fontSize: 13, color: AppTheme.secondaryText(context))),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+            color: AppTheme.headingText(context),
+          ),
+        ),
       ],
     );
   }

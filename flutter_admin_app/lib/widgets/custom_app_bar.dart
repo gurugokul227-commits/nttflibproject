@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../config/app_constants.dart';
 import '../providers/auth_provider.dart';
 import '../providers/dashboard_provider.dart';
+import '../theme/app_theme.dart';
 import 'notifications_sheet.dart';
 import 'user_avatar.dart';
 
@@ -30,11 +31,12 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     final dash = context.watch<DashboardProvider>();
     final hasUnreadNotifs = dash.unreadNotificationsCount > 0;
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final appBarBg = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final titleColor = isDark ? Colors.white : const Color(0xFF1E293B);
-    final iconColor = isDark ? Colors.white : const Color(0xFF1E293B);
-    final borderColor = isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9);
+    final isDark = AppTheme.isDark(context);
+    final appBarBg = isDark ? AppConstants.darkBgSecondary : Colors.white;
+    final titleColor = AppTheme.headingText(context);
+    final iconColor = AppTheme.headingText(context);
+    final borderColor = AppTheme.borderSubtle(context);
+    final bellColor = AppTheme.accentBlue(context);
 
     return AppBar(
       backgroundColor: appBarBg,
@@ -90,7 +92,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
           icon: Stack(
             clipBehavior: Clip.none,
             children: [
-              const Icon(Icons.notifications_rounded, color: Color(0xFF2563EB), size: 24),
+              Icon(Icons.notifications_rounded, color: bellColor, size: 24),
               if (hasUnreadNotifs)
                 Positioned(
                   right: -1,
@@ -124,7 +126,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
               displayName: admin?.displayName ?? 'Admin',
               radius: 17,
               showBorder: true,
-              borderColor: isDark ? const Color(0xFF475569) : const Color(0xFFE2E8F0),
+              borderColor: isDark ? AppConstants.darkBorder : const Color(0xFFE2E8F0),
               borderWidth: 1.5,
             ),
           ),

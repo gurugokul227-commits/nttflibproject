@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../models/master_file.dart';
 import '../providers/auth_provider.dart';
 import '../providers/master_files_provider.dart';
+import '../theme/app_theme.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/custom_app_bar.dart';
 import '../widgets/custom_bottom_nav.dart';
@@ -173,12 +174,12 @@ class _MasterFilesScreenState extends State<MasterFilesScreen> {
     final year2Files = allFiles.where((f) => f.yearNum == 2).toList();
     final year3Files = allFiles.where((f) => f.yearNum == 3).toList();
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0B132B) : const Color(0xFFF8FAFC);
-    final cardBorder = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
-    final textColor = isDark ? Colors.white : const Color(0xFF1E293B);
-    final subTextColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
-    final searchBg = isDark ? const Color(0xFF0F172A) : Colors.white;
+    final isDark = AppTheme.isDark(context);
+    final bgColor = AppTheme.scaffoldBg(context);
+    final cardBorder = AppTheme.borderSubtle(context);
+    final textColor = AppTheme.headingText(context);
+    final subTextColor = AppTheme.secondaryText(context);
+    final searchBg = AppTheme.secondaryBg(context);
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -333,9 +334,9 @@ class _MasterFilesScreenState extends State<MasterFilesScreen> {
     required bool isDark,
   }) {
     final isSelected = _selectedCourseIndex == index;
-    final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
-    final textColor = isDark ? Colors.white : const Color(0xFF1E293B);
+    final cardBg = AppTheme.cardSurface(context);
+    final cardBorder = AppTheme.borderSubtle(context);
+    final textColor = AppTheme.headingText(context);
 
     return Expanded(
       child: GestureDetector(
@@ -353,15 +354,17 @@ class _MasterFilesScreenState extends State<MasterFilesScreen> {
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: isSelected ? color : cardBorder,
-              width: isSelected ? 2.0 : 1.2,
+              width: isSelected ? 1.8 : 1.0,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: isSelected ? color.withValues(alpha: 0.12) : Colors.black.withValues(alpha: isDark ? 0.2 : 0.02),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
-              ),
-            ],
+            boxShadow: isDark
+                ? null
+                : [
+                    BoxShadow(
+                      color: isSelected ? color.withValues(alpha: 0.12) : Colors.black.withValues(alpha: 0.02),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -390,11 +393,12 @@ class _MasterFilesScreenState extends State<MasterFilesScreen> {
     required VoidCallback onToggle,
     required bool isDark,
   }) {
-    final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
-    final textColor = isDark ? Colors.white : const Color(0xFF1E293B);
-    final subTextColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
-    final tagBg = isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9);
+    final cardBg = AppTheme.cardSurface(context);
+    final cardBorder = AppTheme.borderSubtle(context);
+    final textColor = AppTheme.headingText(context);
+    final subTextColor = AppTheme.secondaryText(context);
+    final tagBg = AppTheme.elevatedSurface(context);
+    final accent = AppTheme.accentBlue(context);
 
     return Container(
       decoration: BoxDecoration(
@@ -415,14 +419,14 @@ class _MasterFilesScreenState extends State<MasterFilesScreen> {
                     width: 32,
                     height: 32,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF2563EB).withValues(alpha: 0.1),
+                      color: accent.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Center(
                       child: Text(
                         '$yearNumber',
-                        style: const TextStyle(
-                          color: Color(0xFF2563EB),
+                        style: TextStyle(
+                          color: accent,
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
                         ),
@@ -460,7 +464,7 @@ class _MasterFilesScreenState extends State<MasterFilesScreen> {
             ),
           ),
           if (isExpanded) ...[
-            Divider(height: 1, color: isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9)),
+            Divider(height: 1, color: cardBorder),
             Padding(
               padding: const EdgeInsets.all(12),
               child: files.isEmpty
@@ -482,10 +486,10 @@ class _MasterFilesScreenState extends State<MasterFilesScreen> {
   }
 
   Widget _buildFileCard(MasterFile file, bool isDark) {
-    final itemBg = isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC);
-    final itemBorder = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
-    final textColor = isDark ? Colors.white : const Color(0xFF1E293B);
-    final subTextColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+    final itemBg = AppTheme.secondaryBg(context);
+    final itemBorder = AppTheme.borderSubtle(context);
+    final textColor = AppTheme.headingText(context);
+    final subTextColor = AppTheme.secondaryText(context);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),

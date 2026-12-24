@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../config/app_constants.dart';
 import '../providers/auth_provider.dart';
+import '../theme/app_theme.dart';
 import 'user_avatar.dart';
 
 class CustomBottomNav extends StatelessWidget {
@@ -15,11 +17,11 @@ class CustomBottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final admin = auth.currentAdmin;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isDark = AppTheme.isDark(context);
 
-    final navBg = isDark ? const Color(0xFF0F172A) : Colors.white;
-    final navBorder = isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9);
-    final inactiveColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+    final navBg = isDark ? AppConstants.darkBgSecondary : Colors.white;
+    final navBorder = isDark ? AppConstants.darkBorder : const Color(0xFFF1F5F9);
+    final inactiveColor = isDark ? AppConstants.darkTextSecondary : const Color(0xFF64748B);
 
     return Container(
       decoration: BoxDecoration(
@@ -63,7 +65,7 @@ class CustomBottomNav extends StatelessWidget {
     required Color inactiveColor,
   }) {
     final isSelected = currentIndex == index;
-    const activeColor = Color(0xFF2563EB);
+    final activeColor = AppTheme.accentBlue(context);
 
     return InkWell(
       onTap: () {
@@ -107,7 +109,7 @@ class CustomBottomNav extends StatelessWidget {
     required Color inactiveColor,
   }) {
     final isSelected = currentIndex == index;
-    const activeColor = Color(0xFF2563EB);
+    final activeColor = AppTheme.accentBlue(context);
 
     return InkWell(
       onTap: () {

@@ -6,6 +6,7 @@ import '../config/app_constants.dart';
 import '../providers/auth_provider.dart';
 import '../providers/dashboard_provider.dart';
 import '../services/pwa_service.dart';
+import '../theme/app_theme.dart';
 import '../widgets/custom_app_bar.dart';
 import '../widgets/custom_bottom_nav.dart';
 import '../widgets/custom_nav_drawer.dart';
@@ -111,12 +112,13 @@ class DashboardScreen extends StatelessWidget {
     final auth = context.watch<AuthProvider>();
     final adminName = auth.currentAdmin?.displayName ?? 'Admin';
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0B132B) : const Color(0xFFF8FAFC);
-    final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9);
-    final textColor = isDark ? Colors.white : const Color(0xFF1E293B);
-    final subTextColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+    final isDark = AppTheme.isDark(context);
+    final bgColor = isDark ? AppConstants.darkBgMain : const Color(0xFFF8FAFC);
+    final cardBg = AppTheme.cardSurface(context);
+    final cardBorder = isDark ? AppConstants.darkBorder : const Color(0xFFF1F5F9);
+    final textColor = AppTheme.headingText(context);
+    final subTextColor = AppTheme.secondaryText(context);
+    final accent = AppTheme.accentBlue(context);
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -288,7 +290,7 @@ class DashboardScreen extends StatelessWidget {
                 title: 'Issued Books',
                 value: '${dash.totalIssued}',
                 icon: Icons.auto_stories_rounded,
-                iconColor: const Color(0xFF2563EB),
+                iconColor: accent,
                 subtitle: 'Active issued books in catalog',
                 onTap: () => Navigator.pushNamed(context, '/books'),
               ),
@@ -303,10 +305,10 @@ class DashboardScreen extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(7),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF2563EB).withValues(alpha: 0.12),
+                          color: accent.withValues(alpha: 0.14),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(Icons.access_time_rounded, color: Color(0xFF2563EB), size: 18),
+                        child: Icon(Icons.access_time_rounded, color: accent, size: 18),
                       ),
                       const SizedBox(width: 10),
                       Text(
@@ -321,8 +323,8 @@ class DashboardScreen extends StatelessWidget {
                   ),
                   TextButton.icon(
                     onPressed: () => Navigator.pushNamed(context, '/due-books'),
-                    icon: const Text('View All', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF2563EB))),
-                    label: const Icon(Icons.arrow_forward_rounded, size: 14, color: Color(0xFF2563EB)),
+                    icon: Text('View All', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: accent)),
+                    label: Icon(Icons.arrow_forward_rounded, size: 14, color: accent),
                   ),
                 ],
               ),
@@ -350,25 +352,25 @@ class DashboardScreen extends StatelessWidget {
               else
                 ...dash.dueBooksPreview.map((item) {
                   final daysLeft = item['daysLeft'] as int;
-                  Color badgeBg = const Color(0xFFDCFCE7);
-                  Color badgeText = const Color(0xFF16A34A);
+                  Color badgeBg = AppTheme.successBg(context);
+                  Color badgeText = AppTheme.successText(context);
                   String badgeLabel = '$daysLeft days';
 
                   if (daysLeft < 0) {
-                    badgeBg = const Color(0xFFFEE2E2);
-                    badgeText = const Color(0xFFEF4444);
+                    badgeBg = AppTheme.errorBg(context);
+                    badgeText = AppTheme.errorText(context);
                     badgeLabel = 'Overdue (${daysLeft.abs()}d)';
                   } else if (daysLeft == 0) {
-                    badgeBg = const Color(0xFFFEE2E2);
-                    badgeText = const Color(0xFFEF4444);
+                    badgeBg = AppTheme.errorBg(context);
+                    badgeText = AppTheme.errorText(context);
                     badgeLabel = 'Today';
                   } else if (daysLeft <= 2) {
-                    badgeBg = const Color(0xFFFEE2E2);
-                    badgeText = const Color(0xFFEF4444);
+                    badgeBg = AppTheme.errorBg(context);
+                    badgeText = AppTheme.errorText(context);
                     badgeLabel = '$daysLeft day${daysLeft > 1 ? "s" : ""}';
                   } else if (daysLeft <= 4) {
-                    badgeBg = const Color(0xFFFEF3C7);
-                    badgeText = const Color(0xFFD97706);
+                    badgeBg = AppTheme.warningBg(context);
+                    badgeText = AppTheme.warningText(context);
                     badgeLabel = '$daysLeft days';
                   }
 
@@ -379,13 +381,15 @@ class DashboardScreen extends StatelessWidget {
                       color: cardBg,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(color: cardBorder),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.02),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
+                      boxShadow: isDark
+                          ? null
+                          : [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.02),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
                     ),
                     child: Row(
                       children: [
@@ -462,10 +466,10 @@ class DashboardScreen extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(7),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFF6B00).withValues(alpha: 0.12),
+                          color: const Color(0xFFFF6B00).withValues(alpha: 0.14),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(Icons.chat_bubble_outline_rounded, color: Color(0xFFFF6B00), size: 18),
+                        child: Icon(Icons.chat_bubble_outline_rounded, color: AppTheme.accentOrange(context), size: 18),
                       ),
                       const SizedBox(width: 10),
                       Text(
@@ -480,8 +484,8 @@ class DashboardScreen extends StatelessWidget {
                   ),
                   TextButton.icon(
                     onPressed: () => Navigator.pushNamed(context, '/book-requests'),
-                    icon: const Text('View All', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF2563EB))),
-                    label: const Icon(Icons.arrow_forward_rounded, size: 14, color: Color(0xFF2563EB)),
+                    icon: Text('View All', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: accent)),
+                    label: Icon(Icons.arrow_forward_rounded, size: 14, color: accent),
                   ),
                 ],
               ),
@@ -498,7 +502,7 @@ class DashboardScreen extends StatelessWidget {
                   ),
                   child: Column(
                     children: [
-                      Icon(Icons.inbox_rounded, size: 36, color: Colors.blue.shade300),
+                      Icon(Icons.inbox_rounded, size: 36, color: accent.withValues(alpha: 0.6)),
                       const SizedBox(height: 8),
                       Text('No Pending Requests', style: TextStyle(color: textColor, fontWeight: FontWeight.bold, fontSize: 14)),
                       const SizedBox(height: 2),
@@ -515,13 +519,15 @@ class DashboardScreen extends StatelessWidget {
                       color: cardBg,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(color: cardBorder),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.02),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
+                      boxShadow: isDark
+                          ? null
+                          : [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.02),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
                     ),
                     child: Row(
                       children: [

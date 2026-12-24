@@ -2,8 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
+import '../config/app_constants.dart';
 import '../models/admin_user.dart';
 import '../providers/auth_provider.dart';
+import '../providers/language_provider.dart';
+import '../providers/theme_provider.dart';
+import '../services/app_lock_controller.dart';
+import '../theme/app_theme.dart';
 import '../widgets/user_avatar.dart';
 
 class AdminLoginScreen extends StatefulWidget {
@@ -144,6 +149,12 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> with TickerProvider
       if (!mounted) return;
 
       if (success) {
+        AppLockController.instance.setUserSessionActive(true);
+        AppLockController.instance.markUnlocked();
+        if (auth.currentAdmin != null) {
+          context.read<ThemeProvider>().setAdminUid(auth.currentAdmin!.uid);
+          context.read<LanguageProvider>().setAdminUid(auth.currentAdmin!.uid);
+        }
         Navigator.pushReplacementNamed(context, '/dashboard');
       } else if (auth.errorMessage != null) {
         if (kIsWeb) {
@@ -177,73 +188,90 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> with TickerProvider
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (ctx) => Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 44,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE2E8F0),
-                  borderRadius: BorderRadius.circular(2),
+      builder: (ctx) {
+        final isDark = AppTheme.isDark(ctx);
+        final sheetBg = isDark ? AppConstants.darkCard : Colors.white;
+        final headingColor = AppTheme.headingText(ctx);
+        final subColor = AppTheme.secondaryText(ctx);
+        final accent = AppTheme.accentBlue(ctx);
+        final borderColor = AppTheme.borderSubtle(ctx);
+
+        return Container(
+          decoration: BoxDecoration(
+            color: sheetBg,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            border: isDark ? Border(top: BorderSide(color: borderColor)) : null,
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 44,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: borderColor,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 18),
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
-                    borderRadius: BorderRadius.circular(10),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: isDark ? accent.withValues(alpha: 0.14) : const Color(0xFFEFF6FF),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(Icons.account_circle_rounded, color: accent, size: 22),
                   ),
-                  child: const Icon(Icons.account_circle_rounded, color: Color(0xFF0284C7), size: 22),
-                ),
-                const SizedBox(width: 12),
-                const Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Choose Administrator Account',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
-                    ),
-                    Text(
-                      'Select your verified Google Admin profile',
-                      style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            const Divider(height: 1, color: Color(0xFFF1F5F9)),
-            const SizedBox(height: 12),
-            if (admins.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
-                child: Center(
-                  child: Text('Connecting to verified admin records...', style: TextStyle(color: Color(0xFF64748B))),
-                ),
-              )
-            else
-              ...admins.map((adm) => _buildAdminAccountTile(ctx, adm)),
-            const SizedBox(height: 16),
-          ],
-        ),
-      ),
+                  const SizedBox(width: 12),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Choose Administrator Account',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: headingColor),
+                      ),
+                      Text(
+                        'Select your verified Google Admin profile',
+                        style: TextStyle(fontSize: 12, color: subColor),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Divider(height: 1, color: borderColor),
+              const SizedBox(height: 12),
+              if (admins.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  child: Center(
+                    child: Text('Connecting to verified admin records...', style: TextStyle(color: subColor)),
+                  ),
+                )
+              else
+                ...admins.map((adm) => _buildAdminAccountTile(ctx, adm)),
+              const SizedBox(height: 16),
+            ],
+          ),
+        );
+      },
     );
   }
 
   Widget _buildAdminAccountTile(BuildContext sheetContext, AdminUser admin) {
+    final isDark = AppTheme.isDark(sheetContext);
+    final tileBg = isDark ? AppConstants.darkElevated : const Color(0xFFF8FAFC);
+    final borderColor = AppTheme.borderSubtle(sheetContext);
+    final headingColor = AppTheme.headingText(sheetContext);
+    final subColor = AppTheme.secondaryText(sheetContext);
+    final accent = AppTheme.accentBlue(sheetContext);
+
     return InkWell(
       onTap: () {
         Navigator.pop(sheetContext);
@@ -254,9 +282,9 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> with TickerProvider
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFFF8FAFC),
+          color: tileBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
+          border: Border.all(color: borderColor),
         ),
         child: Row(
           children: [
@@ -272,12 +300,12 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> with TickerProvider
                 children: [
                   Text(
                     admin.displayName,
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF1E293B)),
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: headingColor),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     admin.email,
-                    style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                    style: TextStyle(fontSize: 12, color: subColor),
                   ),
                 ],
               ),
@@ -285,12 +313,12 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> with TickerProvider
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: const Color(0xFFEFF6FF),
+                color: isDark ? accent.withValues(alpha: 0.14) : const Color(0xFFEFF6FF),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 admin.role,
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0284C7)),
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: accent),
               ),
             ),
           ],
@@ -301,8 +329,11 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> with TickerProvider
 
   @override
   Widget build(BuildContext context) {
-    // Warm ivory / cream background matching Image 2
-    const backgroundColor = Color(0xFFFFFDF5);
+    final isDark = AppTheme.isDark(context);
+    final backgroundColor = isDark ? AppConstants.darkBgMain : const Color(0xFFFFFDF5);
+    final titleColor = isDark ? AppConstants.darkTextPrimary : const Color(0xFF1E293B);
+    final subColor = isDark ? AppConstants.darkTextSecondary : const Color(0xFF475569);
+    final badgeAccent = isDark ? AppConstants.darkAccentBlue : const Color(0xFF0284C7);
 
     return Scaffold(
       backgroundColor: backgroundColor,
@@ -335,13 +366,13 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> with TickerProvider
                             const SizedBox(height: 32),
 
                             // 2. UNIVERSITY TITLE & SUBTITLE
-                            const Text(
+                            Text(
                               'Nettur Technical Training Foundation',
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 19,
                                 fontWeight: FontWeight.w800,
-                                color: Color(0xFF1E293B),
+                                color: titleColor,
                                 letterSpacing: 0.3,
                                 height: 1.3,
                               ),
@@ -350,16 +381,22 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> with TickerProvider
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF0284C7).withValues(alpha: 0.08),
+                                color: isDark
+                                    ? AppConstants.darkCard
+                                    : badgeAccent.withValues(alpha: 0.08),
                                 borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: const Color(0xFF0284C7).withValues(alpha: 0.18)),
+                                border: Border.all(
+                                  color: isDark
+                                      ? AppConstants.darkBorder
+                                      : badgeAccent.withValues(alpha: 0.18),
+                                ),
                               ),
-                              child: const Text(
+                              child: Text(
                                 'BookSphere • Admin Portal',
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
-                                  color: Color(0xFF0284C7),
+                                  color: badgeAccent,
                                   letterSpacing: 0.8,
                                 ),
                               ),
@@ -381,19 +418,33 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> with TickerProvider
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Container(width: 5, height: 5, decoration: const BoxDecoration(color: Color(0xFFE86024), shape: BoxShape.circle)),
+                        Container(
+                          width: 5,
+                          height: 5,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFE86024),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
                         const SizedBox(width: 8),
-                        const Text(
+                        Text(
                           'Powered By NTTF',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF475569),
+                            color: subColor,
                             letterSpacing: 0.6,
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Container(width: 5, height: 5, decoration: const BoxDecoration(color: Color(0xFF0284C7), shape: BoxShape.circle)),
+                        Container(
+                          width: 5,
+                          height: 5,
+                          decoration: BoxDecoration(
+                            color: badgeAccent,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -409,6 +460,9 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> with TickerProvider
   /// Centerpiece Animated Rotating Video Emblem (LOGIN_PAGE.mp4)
   /// Fixed outer container dimensions prevent any shaking or vertical jitter of surrounding content
   Widget _buildAnimatedEmblem() {
+    final isDark = AppTheme.isDark(context);
+    final accent = AppTheme.accentBlue(context);
+
     return SizedBox(
       width: 250,
       height: 250,
@@ -425,30 +479,33 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> with TickerProvider
                 height: 204 + (_pulseAnimation.value * 32),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFF0284C7).withValues(alpha: (1.0 - _pulseAnimation.value) * 0.12),
+                  color: accent.withValues(
+                    alpha: (1.0 - _pulseAnimation.value) * (isDark ? 0.08 : 0.12),
+                  ),
                 ),
               ),
 
-              // Soft Aura Glow behind the circular emblem
-              Container(
-                width: 204,
-                height: 204,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFFE86024).withValues(alpha: 0.18),
-                      blurRadius: 30,
-                      spreadRadius: 2,
-                    ),
-                    BoxShadow(
-                      color: const Color(0xFF0284C7).withValues(alpha: 0.20),
-                      blurRadius: 30,
-                      spreadRadius: 2,
-                    ),
-                  ],
+              if (!isDark)
+                // Soft Aura Glow behind the circular emblem in light mode
+                Container(
+                  width: 204,
+                  height: 204,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFFE86024).withValues(alpha: 0.18),
+                        blurRadius: 30,
+                        spreadRadius: 2,
+                      ),
+                      BoxShadow(
+                        color: const Color(0xFF0284C7).withValues(alpha: 0.20),
+                        blurRadius: 30,
+                        spreadRadius: 2,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
 
               // Enlarged Rotating 3D Emblem from LOGIN_PAGE.mp4 inside seamless circular frame (200x200)
               Container(
@@ -456,10 +513,12 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> with TickerProvider
                 height: 200,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFFFAF8F2),
+                  color: isDark ? AppConstants.darkCard : const Color(0xFFFAF8F2),
                   border: Border.all(
-                    color: const Color(0xFF0284C7).withValues(alpha: 0.28),
-                    width: 3.0,
+                    color: isDark
+                        ? AppConstants.darkBorder
+                        : const Color(0xFF0284C7).withValues(alpha: 0.28),
+                    width: isDark ? 2.0 : 3.0,
                   ),
                 ),
                 child: ClipOval(
